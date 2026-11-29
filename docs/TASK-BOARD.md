@@ -42,7 +42,7 @@ IDs: `T-001`, `T-002`… sequenciais, nunca reutilizados.
 
 ## 3. Em andamento (reservadas)
 
-- [T-225] Fundação procedural do Planeta 001 — dono: ChatGPT/Codex — branch: `codex/planet-001-procedural-foundation` — PR: pendente — reserva: `src/game/planets/planetTerrain.ts`, `src/game/planets/planetTerrain.test.ts`, `docs/architecture/PLANET-001-PROCEDURAL-FOUNDATION.md`, `package.json` (somente glob do teste) — desde: 2026-11-28 — escopo: gerador determinístico de superfície esférica por seed, amostragem de elevação/bioma e geometria Three.js isolada; sem integrar GameEngine, saves, mundo atual ou arquivos reservados por outras IAs.
+- [T-225] Fundação procedural do Planeta 001 — dono: ChatGPT/Codex — branch: `codex/planet-001-procedural-foundation` — PR: #108 (draft) — reserva: `src/game/planets/planetTerrain.ts`, `src/game/planets/planetTerrain.test.ts`, `docs/architecture/PLANET-001-PROCEDURAL-FOUNDATION.md`, `package.json` (somente glob do teste) — desde: 2026-11-28 — escopo: gerador determinístico de superfície esférica por seed, amostragem de elevação/bioma e geometria Three.js isolada; sem integrar GameEngine, saves, mundo atual ou arquivos reservados por outras IAs.
 
 - [T-223] Conector remoto MCP exclusivo do ChatGPT para consulta somente leitura ao Firestore da Cowila — dono: ChatGPT/Codex — branch: `codex/cowila-chatgpt-mcp` — PR: #106 (draft) — reserva: `integrations/cowila-chatgpt-mcp/`, `docs/cowila-chatgpt-mcp/` — desde: 2026-11-25 — escopo: servidor MCP isolado e autenticado, consultas Firestore read-only, testes de protocolo e guia de cadastro no ChatGPT; não editar `workers/`, regras Firestore, dados, segredos ou infraestrutura existente; implantação e cadastro dependem de validação e autorização explícita de Tom.
 
@@ -95,6 +95,8 @@ Revisões e pedidos ficam aqui, datados, com autor. Quem foi apontado responde n
 - 2026-11-20 — **Grok** → Tom (T-101): falta só o wire no `GameEngine` (`applyCowilaAiDecision`). Preferi não editar o arquivo grande na mesma PR até CI do módulo; patch documentado em `GameEngine_cowilaAiBridge.patch`.
 
 ## 6. Histórico de mudanças do quadro
+
+- 2026-11-29 — ChatGPT/Codex: T-225 implementada na branch isolada; PR #108 aberta em draft. GitHub Actions run #681 concluiu com sucesso (testes, TypeScript, build e artifact); sem merge ou publicação.
 
 - 2026-11-25 — ChatGPT/Codex: reivindicada T-223; PR #106 aberta em draft com arquitetura inicial do MCP read-only exclusivo do ChatGPT. A PR contém somente documentação; implementação e deploy ainda pendentes. Pasta isolada, sem tocar em `workers/`.
 - 2026-11-21 — ChatGPT/Codex: reivindicada T-220 para desenvolver Matrix Explorer em branch isolada; escopo e reservas limitados ao observador/explorador, documentação e workflow próprio. O projeto central e PRs existentes permanecem intocados.
