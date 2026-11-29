@@ -1,0 +1,91 @@
+name: Extract MCR source documents
+
+on:
+  push:
+    branches:
+      - codex/mcr-document-extraction
+    paths:
+      - ".github/workflows/extract-mcr-documents.yml"
+      - "docs/Cosmovisão MCR.pdf"
+      - "docs/MCR Upgrade 3.pdf"
+      - "docs/M.C.R (2° Edição).docx"
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source documents
+        uses: actions/checkout@v4
+
+      - name: Install extraction tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-por tesseract-ocr-eng
+          python -m pip install --upgrade pip
+          python -m pip install pymupdf python-docx pytesseract pillow
+
+      - name: Extract PDF and DOCX text
+        shell: bash
+        run: |
+          mkdir -p mcr-extracted
+          python - <<'PY'
+          from pathlib import Path
+          import fitz
+          from docx import Document
+          from PIL import Image
+          import pytesseract
+          import io
+
+          out = Path("mcr-extracted")
+          sources = [
+              Path("docs/Cosmovisão MCR.pdf"),
+              Path("docs/MCR Upgrade 3.pdf"),
+          ]
+
+          for source in sources:
+              pdf = fitz.open(source)
+              chunks = [
+                  f"# {source.name}\n\nPáginas: {len(pdf)}\n"
+                  "Extração automatizada; páginas com pouco texto passam por OCR.\n"
+              ]
+              for index, page in enumerate(pdf, start=1):
+                  text = page.get_text("text").strip()
+                  method = "texto PDF"
+                  if len(text) < 40:
+                      pix = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
+                      image = Image.open(io.BytesIO(pix.tobytes("png")))
+                      ocr = pytesseract.image_to_string(image, lang="por+eng")
+                      if len(ocr.strip()) > len(text):
+                          text = ocr.strip()
+                          method = "OCR por+eng"
+                  chunks.append(f"\n\n---\n\n## Página {index} ({method})\n\n{text or '[Sem texto extraível]'}")
+              (out / f"{source.stem}.md").write_text("\n".join(chunks), encoding="utf-8")
+
+          source = Path("docs/M.C.R (2° Edição).docx")
+          doc = Document(source)
+          chunks = [f"# {source.name}\n"]
+          for paragraph in doc.paragraphs:
+              value = paragraph.text.strip()
+              if value:
+                  chunks.append(value)
+          for table_index, table in enumerate(doc.tables, start=1):
+              chunks.append(f"\n## Tabela {table_index}\n")
+              for row in table.rows:
+                  chunks.append(" | ".join(cell.text.replace("\n", " / ").strip() for cell in row.cells))
+          (out / "M.C.R (2° Edição).md").write_text("\n\n".join(chunks), encoding="utf-8")
+
+          for path in sorted(out.glob("*.md")):
+              print(f"{path}: {path.stat().st_size} bytes")
+          PY
+
+      - name: Upload extracted text
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcr-extracted-text
+          path: mcr-extracted/
+          if-no-files-found: error
+          retention-days: 7
