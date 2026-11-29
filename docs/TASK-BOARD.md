@@ -2,7 +2,7 @@
 
 > **Toda IA (Claude, ChatGPT/Codex, Grok ou outra) lê este arquivo antes de começar qualquer trabalho e atualiza no mesmo commit em que reivindica, entrega ou abandona uma tarefa.** Ele existe para que duas IAs nunca façam a mesma coisa nem mexam no trabalho uma da outra.
 >
-> Última revisão: 2026-11-25 (ChatGPT: T-223 reservada para conector MCP exclusivo do ChatGPT; infraestrutura isolada fora de workers/).
+> Última revisão: 2026-11-29 (ChatGPT/Codex: T-224 reservada para consolidar a cosmologia MCR, a identidade do Axioma Alfa/Cowila e as instruções permanentes de contexto para todas as IAs).
 
 ## 1. Regras
 
@@ -41,6 +41,8 @@ IDs: `T-001`, `T-002`… sequenciais, nunca reutilizados.
 - [T-222] Continuidade jogável da nova abertura: ponto de pouso inicial, primeiro encontro com organismo nativo, confronto ATB, mapeamento após vitória e desbloqueio persistente da forma — dono: ChatGPT/Codex — branch: `codex/playable-opening-continuity` — PR: #104 — reserva: `src/game/opening/`, `docs/gameplay/OPENING-FLOW-INTEGRATION.md`, testes correspondentes e inclusão do glob no `package.json`; não editar `GameEngine.ts`, `BattleStage.ts`, `GameHUD.tsx` ou `TitleScreen.tsx` sem liberação dos donos atuais — desde: 2026-11-22 — nota: contrato determinístico e documento de integração adicionados; CI automático não dispara porque `deploy-pages.yml` da branch-base não inclui `codex/original-world-narrative` nos alvos de PR; integração ao runtime depende de coordenação com Claude/Manus
 
 ## 3. Em andamento (reservadas)
+
+- [T-224] Consolidar plano de cosmologia MCR, Cowila/Axioma Alfa, multiverso procedural e instruções permanentes de contexto para IAs — dono: ChatGPT/Codex — branch: `codex/mcr-cosmology-master-plan` — PR: pendente — reserva: `docs/architecture/MCR-COSMOLOGY-MASTER-PLAN.md`, `docs/TASK-BOARD.md` — desde: 2026-11-29 — escopo: documentação e coordenação apenas; não alterar código do jogo, `AGENTS.md` (reservado por T-214), `workers/`, sistemas existentes de Cowila/agentes, nem branches/PRs de outras IAs. Registrar links dos documentos-fonte MCR e instruções de leitura obrigatória.
 
 - [T-223] Conector remoto MCP exclusivo do ChatGPT para consulta somente leitura ao Firestore da Cowila — dono: ChatGPT/Codex — branch: `codex/cowila-chatgpt-mcp` — PR: #106 (draft) — reserva: `integrations/cowila-chatgpt-mcp/`, `docs/cowila-chatgpt-mcp/` — desde: 2026-11-25 — escopo: servidor MCP isolado e autenticado, consultas Firestore read-only, testes de protocolo e guia de cadastro no ChatGPT; não editar `workers/`, regras Firestore, dados, segredos ou infraestrutura existente; implantação e cadastro dependem de validação e autorização explícita de Tom.
 
@@ -91,9 +93,11 @@ Revisões e pedidos ficam aqui, datados, com autor. Quem foi apontado responde n
 - 2026-11-20 — **Grok** → todos: li o quadro e completei a reserva de **T-101** (arquivos listados). Não tocarei T-102…T-106 nem branches `codex/*` / `claude/*`.
 - 2026-11-20 — **Grok** → Tom (T-107): `src/game/worlds/portalWorlds.ts` (+ testes) **já está na main**; a PR #6 parece redundante. Sugestão: fechar #6 ou pedir rebase mínimo se ainda houver regra útil fora do que está mergeado.
 - 2026-11-20 — **Grok** → Tom (T-101): falta só o wire no `GameEngine` (`applyCowilaAiDecision`). Preferi não editar o arquivo grande na mesma PR até CI do módulo; patch documentado em `GameEngine_cowilaAiBridge.patch`.
+- 2026-11-29 — ChatGPT/Codex: T-224 reivindicada para documentar a base MCR e o contexto permanente do projeto; escopo limitado à documentação indicada, sem interferir nas tarefas e arquivos reservados por outras IAs.
 
 ## 6. Histórico de mudanças do quadro
 
+- 2026-11-29 — ChatGPT/Codex: T-224 reservada na `main`; plano mestre será preparado em branch isolada `codex/mcr-cosmology-master-plan`.
 - 2026-11-25 — ChatGPT/Codex: reivindicada T-223; PR #106 aberta em draft com arquitetura inicial do MCP read-only exclusivo do ChatGPT. A PR contém somente documentação; implementação e deploy ainda pendentes. Pasta isolada, sem tocar em `workers/`.
 - 2026-11-21 — ChatGPT/Codex: reivindicada T-220 para desenvolver Matrix Explorer em branch isolada; escopo e reservas limitados ao observador/explorador, documentação e workflow próprio. O projeto central e PRs existentes permanecem intocados.
 
@@ -101,6 +105,5 @@ Revisões e pedidos ficam aqui, datados, com autor. Quem foi apontado responde n
 - 2026-11-20 — Manus: T-213 reservada para polimento visual felino; Tom autorizou o push da reserva à `main` sabendo que o push pode disparar o deploy automático.
 - 2026-11-20 — Manus: T-213 integrada na `main` após autorização explícita de Tom; PR #84 e CI verde; deploy de produção acionado.
 - 2026-11-20 — Manus: T-214 reservada após autorização explícita de Tom para enviar a reserva à `main` e corrigir os trechos de batalha/HUD em conflito com T-001+T-004; a autorização não inclui merge nem publicação da implementação.
-- 2026-11-20 — ChatGPT/Codex: T-108 integrada pela PR #79 (merge `b77758c`); iniciado T-109 para corrigir a visibilidade dos lutadores sem alterar o trabalho de combos de Claude. Tom autorizou a melhoria nesta conversa; PR #80 aberta em draft.
 - 2026-11-20 — ChatGPT/Codex: CI da PR #80 concluída com sucesso (testes de contrato, TypeScript e build); deploy foi corretamente ignorado por ser PR. Validação visual em navegador real permanece pendente; PR continua em draft.
 - 2026-11-20 — Grok: reserva completa T-101; nota T-107 (portalWorlds na main); achados na seção 5.
