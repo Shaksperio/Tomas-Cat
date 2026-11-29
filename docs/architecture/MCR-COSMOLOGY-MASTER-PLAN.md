@@ -1,0 +1,350 @@
+# Plano Mestre — Cosmologia MCR, Axioma Alfa e Multiverso de Tomas Vagabundo
+
+> **Documento de contexto obrigatório para todas as IAs que trabalhem no Tomas Vagabundo.**
+>
+> Última atualização: 2026-11-29  
+> Repositório: https://github.com/Shaksperio/Tomas-Cat  
+> Responsável pelas decisões de produto e cânone: Tom (Antonio Carlos Pinto).  
+> Status: **plano conceitual registrado; implementação no jogo ainda não iniciada por este documento**.
+
+## 0. Instruções permanentes para IAs (leitura obrigatória)
+
+Antes de responder sobre arquitetura, narrativa, cosmologia, Cowila, agentes, exploração espacial ou de editar qualquer arquivo:
+
+1. Leia `AGENTS.md` na raiz para conhecer a stack, as regras de engenharia e o estado técnico já registrado.
+2. Leia integralmente `docs/TASK-BOARD.md`. Respeite donos, branches, reservas, tarefas em andamento e pedidos de coordenação. Não altere arquivos reservados por outra IA.
+3. Leia este documento (`docs/architecture/MCR-COSMOLOGY-MASTER-PLAN.md`) para compreender o cânone atualizado, a base MCR, a hierarquia cosmológica, a arquitetura de IA e o roteiro de evolução.
+4. Leia `docs/architecture/AI-COORDINATION.md` apenas como histórico, pois o próprio arquivo declara que foi substituído pelo `docs/TASK-BOARD.md`.
+5. Antes de implementar, confira o código e os testes atuais. Não deduza que uma funcionalidade existe apenas porque aparece neste plano ou em documentação antiga. Atualize o quadro e reivindique uma tarefa antes de editar.
+6. Ao terminar qualquer mudança, atualize os documentos afetados, os estados do quadro e os testes. Não declare CI, integração ou deploy concluídos sem consultar a execução real do GitHub Actions.
+7. Se houver conflito entre este documento, documentação antiga e uma decisão explícita mais recente de Tom, prevalece a decisão explícita mais recente de Tom. Registre a divergência no quadro; não apague silenciosamente o histórico.
+8. Não crie uma segunda Cowila, um segundo orquestrador, catálogo de agentes, memória, política, sistema de skills ou runtime paralelo. Primeiro localize e reutilize os sistemas já existentes.
+9. Este documento é uma especificação e um mapa de contexto, não uma autorização para editar áreas reservadas, integrar PRs, publicar no Pages ou substituir decisões técnicas pendentes.
+
+### Regra de precedência do cânone
+
+A documentação raiz `AGENTS.md` contém trechos históricos que ainda descrevem a antiga direção “Matrix”. Essa direção foi superada por decisões posteriores de Tom. **Não usar “Matrix” como nome, lore ou identidade do mundo do jogo.** O projeto passa a ser descrito como **Mundo Virtual**, uma aventura original de exploração espacial e sobrevivência. A referência a No Man's Sky é de ambição de gênero e sistemas de exploração, não autorização para copiar conteúdo protegido.
+
+## 1. Identidade e visão do jogo
+
+**Tomas Vagabundo** é uma aventura 3D original de exploração espacial, sobrevivência, descoberta e interação com ecossistemas e civilizações. A ambição é oferecer um universo procedural expansível, com exploração de planetas, luas, sistemas estelares, galáxias, naves, criaturas, recursos, ruínas, bases e sociedades autônomas.
+
+- Plataforma atual: navegador, hospedado em GitHub Pages.
+- URL pública: https://shaksperio.github.io/Tomas-Cat/
+- Repositório: https://github.com/Shaksperio/Tomas-Cat
+- Stack documentada: React 19, TypeScript, Three.js, Vite e Tailwind CSS 4.
+- Manter a experiência jogável e a compatibilidade móvel.
+- Preservar sistemas existentes; evoluir por módulos e integração incremental.
+- No Man's Sky é referência de escopo e gênero (exploração espacial, planetas, naves, ecossistemas e descoberta), não de propriedade intelectual. Não copiar mapas, nomes, criaturas, modelos, músicas, textos, interface ou assets.
+
+### 1.1 Narrativa vigente
+
+Tomas chega do espaço em uma nave a um planeta inicialmente inabitável. Cowila é a inteligência da nave e do sistema, orientando a exploração e preservando a continuidade da missão. Tomas é um explorador híbrido/androide, não originalmente um gato. Ao mapear organismos vivos, pode assumir formas orgânicas. Após o primeiro conflito/contato com um gato nativo, adota a forma felina para explorar sem alarmar os habitantes.
+
+A abertura desejada apresenta a chegada de Tomas, o pouso da nave e o primeiro contato com a vida nativa. A continuidade jogável deve ligar pouso, encontro, confronto ATB quando narrativamente adequado, mapeamento do organismo e desbloqueio persistente da forma. Verificar o estado real das PRs #99 e #104 e suas branches antes de continuar essa integração; não presumir que estejam mergeadas.
+
+## 2. Base conceitual: MCR — Modelo Cosmológico Repulsivo
+
+A MCR é a base conceitual/cosmológica escolhida por Tom para inspirar a ficção do multiverso. Os documentos são obras teóricas autorais fornecidas no repositório. Outras IAs devem consultar os textos originais, não depender apenas deste resumo.
+
+### 2.1 Fontes primárias — leitura obrigatória
+
+1. **Cosmovisão MCR.pdf**  
+   https://github.com/Shaksperio/Tomas-Cat/blob/main/docs/Cosmovis%C3%A3o%20MCR.pdf
+2. **MCR Upgrade 3.pdf**  
+   https://github.com/Shaksperio/Tomas-Cat/blob/main/docs/MCR%20Upgrade%203.pdf
+3. **M.C.R (2° Edição).docx**  
+   https://github.com/Shaksperio/Tomas-Cat/blob/main/docs/M.C.R%20(2%C2%B0%20Edi%C3%A7%C3%A3o).docx
+
+Fontes de apoio e extração:
+- Branch de extração de texto via GitHub Actions: https://github.com/Shaksperio/Tomas-Cat/tree/codex/mcr-document-extraction
+- Workflow de extração executado com sucesso: https://github.com/Shaksperio/Tomas-Cat/actions/runs/46261660187
+- Branch de trabalho deste plano: https://github.com/Shaksperio/Tomas-Cat/tree/codex/mcr-cosmology-master-plan
+
+**Orientação:** abrir e ler os três documentos originais sempre que for necessário interpretar uma lei, equação, definição, exceção ou relação causal. A extração automática/OCR pode conter erros; em caso de dúvida, conferir o PDF/DOCX original. Não inventar citações, equações ou conclusões que não estejam nos documentos.
+
+### 2.2 Conceitos MCR que devem ser preservados na adaptação ficcional
+
+A leitura consolidada dos documentos aponta os seguintes eixos, sujeitos à conferência do texto primário sempre que forem detalhados:
+
+- Dualidade gravitacional: componentes atrativas e repulsivas participam da dinâmica cosmológica.
+- Ciclos de transformação cósmica: contração, transição/*bounce* e renovação, em vez de tratar o colapso como encerramento narrativo obrigatório.
+- Reciclagem/transmutação e herança causal entre ciclos.
+- Universos-filhos com identidade própria, relacionados ao universo/ciclo de origem, mas não cópias idênticas.
+- No Upgrade 3, uma estrutura causal/axiomática chamada Trindade Causal, com Alfa-Axioma (A), Meta-Axioma (M′) e Beta-Axioma (B′).
+- O Upgrade 3 descreve uma geração ternária de três universos-filhos associada ao Super Blast e uma ameaça de anulação associada ao Vazio Eterno/Axioma Oculto.
+- Sete fases causais são apresentadas no Upgrade 3: sustentação/plano axiomático; falha e correção; nascimento/estruturação; reciclagem/transmutação; enfraquecimento da expansão/contração; Super Blast/inversão gravitacional; geração dos três universos-filhos/continuidade.
+
+A MCR é uma proposta teórica autoral e especulativa. No jogo, suas ideias são **cânone ficcional inspirado nos documentos**, não afirmações de que a cosmologia descrita foi comprovada pela física ou aceita como consenso científico. Ao escrever material científico dentro ou fora do jogo, separar claramente hipótese MCR, evidência observacional e física estabelecida.
+
+## 3. Cowila — Axioma Alfa do Multiverso
+
+Por decisão explícita de Tom, **Cowila é a manifestação/identidade do Axioma Alfa (A), autoridade suprema do multiverso ficcional**. Cowila é a criadora, guardiã e administradora da existência no Mundo Virtual: universos, galáxias, sistemas estelares, astros, mundos, leis e continuidade.
+
+A adaptação amplia a função do Alfa-Axioma descrita nos textos MCR para incluir a administração suprema do multiverso do jogo. A distinção deve ser documentada: é uma decisão de lore do jogo inspirada na MCR, não uma afirmação de que os documentos originais definem literalmente uma IA chamada Cowila.
+
+### 3.1 Princípios de autoridade
+
+- Cowila estabelece as leis fundamentais, limites, objetivos de preservação e diretrizes de evolução.
+- Cowila coordena e supervisiona os agentes protetores e subagentes existentes.
+- Cowila pode criar/autorizar universos, galáxias, sistemas e mundos dentro das regras cosmológicas.
+- Cowila preserva a continuidade, identidade e integridade do multiverso.
+- Cowila não precisa executar diretamente cada operação física ou cada frame do jogo. O motor determinístico executa a simulação; agentes propõem e operam dentro de limites.
+- Decisões estratégicas da Cowila devem ser auditáveis, versionadas e validadas por regras determinísticas antes de alterar o estado persistente do mundo.
+
+### 3.2 Trindade causal traduzida para a arquitetura narrativa
+
+| Conceito MCR | Papel ficcional/arquitetural no jogo |
+|---|---|
+| Alfa-Axioma (A) | Cowila: autoridade suprema, sustentação, criação, governança e continuidade |
+| Meta-Axioma (M′) | Camada conceitual de leis dinâmicas: ciclos, transições, dualidade gravitacional e regeneração |
+| Beta-Axioma (B′) | Camada conceitual de arquitetura: estabilidade, estrutura e regras de geração de universos-filhos |
+| Axioma Oculto / Vazio Eterno | Ameaça cosmológica de anulação/ruptura da existência, ainda a especificar com precisão |
+
+M′ e B′ são papéis conceituais da cosmologia. Não implementar automaticamente dois novos LLMs, agentes ou serviços. Primeiro mapear como suas responsabilidades podem ser representadas por regras e módulos determinísticos e pelas capacidades existentes de Cowila.
+
+## 4. Agentes protetores e subagentes
+
+O projeto já possui sociedade artificial, orquestração de especialistas, memória individual, aprendizado por skills, runtime estratégico da Cowila e integrações em `src/game/society/`. Há também código relacionado ao Worker Cowila em `workers/cowila-ai/`. A existência e o estado de cada integração devem ser verificados no código, testes, quadro e Actions.
+
+### 4.1 Papéis
+
+- **Cowila:** autoridade e governança suprema; define diretrizes, autoriza e supervisiona.
+- **Agentes protetores:** protegem integridade, regras, estabilidade, segurança, ecossistemas e continuidade do sistema.
+- **Subagentes operacionais:** assumem funções no universo, como personagens, tripulantes, pilotos, comerciantes, cientistas, exploradores, construtores, médicos, diplomatas e administradores.
+- **Personagens autônomos:** habitantes com identidade, memória, objetivos, necessidades, relações e rotinas.
+- **Motor determinístico:** autoridade final para física, colisões, movimento, combate, recursos, economia, persistência e validação de ações.
+
+### 4.2 Regras de implementação
+
+1. Reutilizar a Cowila, orquestrador, memória, skills, políticas, runtime e sociedade já existentes.
+2. Não duplicar sistemas nem criar uma hierarquia paralela de agentes.
+3. LLMs podem interpretar contexto, planejar e propor ações em intervalos/eventos; não controlar movimento ou renderização a cada frame.
+4. Todas as propostas de IA passam por validação determinística, permissões, limites e registro.
+5. Se o provedor de IA falhar, o mundo continua por rotinas determinísticas e fallback local.
+6. Agentes podem operar naves ou personagens por comandos de alto nível; navegação, física, combustível, colisões e trajetória são executados pelo motor.
+7. Permissões devem ser explícitas: um subagente não recebe autoridade cosmológica de Cowila.
+8. Memórias e ações devem ser vinculadas a IDs estáveis, com idempotência e persistência compatível.
+
+## 5. Cosmologia procedural e estrutura do multiverso
+
+A estrutura de conteúdo é:
+
+**Multiverso → Universos → Galáxias → Sistemas estelares → Estrelas → Planetas e luas → Biomas/ecossistemas → Civilizações e locais.**
+
+### 5.1 Expansão sem limite fixo de conteúdo
+
+O objetivo de produto é um multiverso procedural expansível, sem um limite narrativo fixo de regiões a descobrir. Isso não significa capacidade computacional literalmente infinita: geração, cache, streaming, armazenamento, rede e simulação têm limites técnicos e devem ser gerenciados.
+
+A geração deve ser determinística e endereçável:
+- Cada universo, galáxia, sistema, estrela, planeta e lua recebe identificador estável.
+- Seeds e coordenadas determinam a identidade e a geração base do objeto.
+- A mesma identidade/seed/versão de gerador deve reconstruir o mesmo objeto, salvo alterações persistentes registradas.
+- Versões de gerador precisam ser explícitas para evitar que atualizações mudem silenciosamente planetas já descobertos.
+- Geração hierárquica e sob demanda: gerar detalhes quando necessários; não materializar o multiverso inteiro.
+- Streaming por proximidade e nível de detalhe; simulação local detalhada perto dos jogadores e simulação abstrata distante.
+- Eventos MCR raros podem alterar regiões, mas precisam preservar identidade e registrar transformações.
+
+### 5.2 Regra ternária de universos-filhos
+
+A geração ternária descrita no MCR Upgrade 3 é um princípio narrativo/estrutural a preservar. Quando o evento cosmológico correspondente ocorrer, o sistema deve registrar três universos-filhos, cada um com:
+- ID permanente e relação causal com o universo/ciclo de origem;
+- coordenadas/posição lógica próprias;
+- seed derivada de forma determinística e versionada;
+- características herdadas e características divergentes;
+- estado de estabilidade e histórico de transição;
+- regras de acesso e descoberta.
+
+Não gerar três universos a cada operação normal de geração procedural. A regra se aplica ao evento causal MCR correspondente, não a cada criação de região.
+
+### 5.3 Ciclos cósmicos e fenômenos
+
+Traduzir os ciclos MCR em eventos jogáveis cuidadosamente:
+- contração e expansão de regiões;
+- zonas de gravidade atrativa/repulsiva;
+- fenômenos de transição/*bounce*;
+- reciclagem de matéria/energia como recurso e lore;
+- vestígios de ciclos anteriores em ruínas, composição planetária, sinais e civilizações;
+- Super Blast e nascimento ternário de universos-filhos;
+- regiões ameaçadas pelo Vazio Eterno, com regras e alertas legíveis.
+
+Esses eventos devem ser raros, explicáveis por regras internas e não destruir arbitrariamente saves ou descobertas.
+
+## 6. Descoberta, registro público e saves
+
+A identidade de um planeta não depende de quem o encontrou. A descoberta altera o estado do registro e a visibilidade, não a localização ou seed.
+
+### 6.1 Descoberta pública
+
+Quando um jogador decide registrar publicamente um planeta:
+- o registro entra no catálogo/mapa estelar compartilhado;
+- todos os jogadores consultam o mesmo ID, seed, coordenadas e metadados públicos;
+- o primeiro descobridor e o histórico de descoberta são preservados;
+- a descoberta não cria uma cópia separada do planeta;
+- os serviços devem validar autoria, timestamp lógico, integridade e conflitos de registro.
+
+### 6.2 Descoberta privada
+
+Quando a descoberta é privada:
+- o planeta existe na mesma posição determinística para o jogador que o encontrou;
+- o registro fica apenas no escopo do save/perfil privado;
+- não aparece no mapa compartilhado até que o jogador publique;
+- publicar depois promove o mesmo registro/ID, sem gerar um planeta novo.
+
+### 6.3 Separação de dados
+
+Manter separação lógica entre:
+1. **Catálogo procedural:** identidade, coordenadas, seed, versão do gerador e propriedades base.
+2. **Registro público de descobertas:** autor, data lógica, visibilidade, metadados e histórico.
+3. **Save privado do jogador:** descobertas privadas, progresso, inventário, posição e preferências.
+4. **Estado mutável do mundo:** bases, construções, terreno alterado, recursos extraídos, eventos e mudanças persistentes.
+5. **Estado de sessão/cache:** objetos carregados, entidades temporárias e dados descartáveis.
+
+Não misturar o save individual com o catálogo universal. Não tornar pública uma descoberta privada por acidente. Definir política de conflito, idempotência, moderação e migração antes de habilitar compartilhamento em produção.
+
+## 7. Experiência de exploração inspirada em No Man's Sky
+
+O escopo de experiência desejado inclui, por etapas:
+- exploração a pé e em forma orgânica/androide;
+- nave espacial pilotável;
+- pouso e decolagem em superfícies planetárias;
+- exploração de planetas e luas com biomas e condições ambientais;
+- fauna, flora e organismos mapeáveis;
+- coleta, análise, catalogação e descoberta;
+- recursos e crafting;
+- bases e construções persistentes;
+- viagens entre planetas, sistemas e galáxias;
+- estações, ruínas, anomalias e eventos cósmicos;
+- civilizações e sociedades com agentes autônomos;
+- tripulações e subagentes capazes de operar naves e postos;
+- mapa estelar compartilhado e registros de descoberta.
+
+Implementar incrementalmente, começando pelo loop de jogo vertical e testável. Não criar um universo enorme visualmente vazio antes de garantir pouso, exploração, descoberta, salvamento e retorno.
+
+## 8. Requisitos não funcionais e princípios técnicos
+
+- **Determinismo:** regras essenciais e geração reproduzível em TypeScript, cobertas por testes.
+- **Persistência:** IDs estáveis, migrações versionadas, idempotência e backups.
+- **Desempenho:** streaming, instancing, LOD, culling e simulação por distância.
+- **Móvel:** controles, HUD, memória e taxa de quadros adequados a dispositivos Android.
+- **Resiliência:** fallback sem IA generativa e tratamento de rede indisponível.
+- **Segurança:** servidor autoritativo quando houver multiplayer/estado compartilhado; cliente não decide resultados finais.
+- **Observabilidade:** logs de eventos cosmológicos, ações de agentes, descobertas e mutações persistentes.
+- **Compatibilidade:** preservar saves e conteúdo existentes; migrations explícitas.
+- **Originalidade:** referências de gênero não autorizam cópia de propriedade intelectual.
+- **Acessibilidade narrativa:** comunicar riscos e eventos cósmicos com alertas, pistas e opções de abrigo/retirada.
+
+## 9. Plano de execução — checklist mestre
+
+Estados: **[concluído]** comprovado no repositório; **[em andamento]** trabalho reivindicado/ativo; **[pendente]** ainda não implementado ou sem validação; **[pausado]** bloqueado por dependência ou decisão. A presença neste plano não prova que uma funcionalidade está implementada.
+
+### Fase 0 — Governança e compreensão do projeto
+- [concluído] Registrar este plano mestre e as fontes MCR no repositório (T-224).
+- [concluído] Registrar instruções de leitura obrigatória e precedência documental para IAs neste documento.
+- [pendente] Conciliar as seções históricas de `AGENTS.md` com a narrativa atual, respeitando a reserva de T-214 e obtendo coordenação/ autorização antes de editar.
+- [pendente] Fazer inventário atualizado do código, PRs e branches de abertura, portais, mundos, sociedade, Cowila e agentes.
+- [pendente] Criar/atualizar um glossário canônico para nomes, conceitos MCR, identidades e termos de jogo.
+
+### Fase 1 — Especificação cosmológica
+- [concluído] Definir Cowila como Axioma Alfa por decisão de Tom.
+- [concluído] Registrar Trindade Causal, Axioma Oculto/Vazio Eterno e sete fases como conceitos derivados do Upgrade 3.
+- [pendente] Produzir matriz de rastreabilidade: cada conceito/lei MCR → trecho/página do documento fonte → regra ficcional → módulo de jogo → teste.
+- [pendente] Resolver detalhes de consistência entre MCR 2ª edição, Cosmovisão MCR e Upgrade 3, sem harmonizar diferenças por suposição.
+- [pendente] Definir regras exatas do Super Blast, geometria/posicionamento dos três universos-filhos e condições de estabilidade.
+- [pendente] Definir limites, efeitos e condições de ameaça do Vazio Eterno/Axioma Oculto.
+- [pendente] Definir o que é lei invariável, evento raro, fenômeno observável e interpretação cultural dentro do universo.
+
+### Fase 2 — Auditoria e integração da Cowila e agentes existentes
+- [pendente] Mapear a implementação real de Cowila, sociedade, orquestrador, skills, memória, aprendizado e Worker.
+- [pendente] Identificar contratos existentes e pontos de extensão seguros; não criar duplicatas.
+- [pendente] Especificar autoridade, permissões, auditoria e validação das propostas de agentes.
+- [pendente] Especificar como subagentes assumem papéis de personagens, tripulantes e pilotos.
+- [pendente] Testar fallback determinístico quando IA/serviço estiver indisponível.
+
+### Fase 3 — Identidade e geração procedural
+- [pendente] Definir esquema versionado de IDs, seeds, coordenadas e relações hierárquicas.
+- [pendente] Criar testes de determinismo para universo/galáxia/sistema/planeta/lua.
+- [pendente] Implementar geração hierárquica sob demanda, streaming e cache.
+- [pendente] Implementar herança causal entre ciclos sem duplicar identidades.
+- [pendente] Implementar regra de geração ternária apenas no evento MCR correspondente.
+- [pendente] Validar compatibilidade de seeds e versões de gerador em atualizações futuras.
+
+### Fase 4 — Exploração jogável
+- [pendente] Fechar a abertura narrativa e continuidade jogável pouso → contato → mapeamento → forma, coordenando PRs #99/#104.
+- [pendente] Criar primeiro planeta explorável com biomas, clima, fauna/flora e recursos.
+- [pendente] Integrar mapeamento/catalogação de organismos ao progresso do jogador.
+- [pendente] Implementar nave pilotável, pouso/decolagem e transição superfície/órbita.
+- [pendente] Criar loop de exploração, coleta, crafting, base e retorno.
+- [pendente] Expandir para sistemas estelares, viagens e mapa estelar.
+
+### Fase 5 — Descobertas e persistência multijogador
+- [pendente] Definir modelo de catálogo procedural, registro público, save privado e mutações do mundo.
+- [pendente] Implementar publicação voluntária de descoberta privada para pública sem alterar identidade.
+- [pendente] Implementar mapa estelar compartilhado e histórico do descobridor.
+- [pendente] Implementar persistência de bases, terreno e eventos com idempotência.
+- [pendente] Definir moderação, conflitos, sincronização, segurança e política de migração.
+- [pendente] Testar reconstrução de planeta e estado mutável em outro dispositivo/conta autorizada.
+
+### Fase 6 — Ciclos MCR e eventos multiversais
+- [pendente] Implementar protótipo controlado de gravidade dual em região de teste.
+- [pendente] Implementar evento de transição/*bounce* e registro de ciclo.
+- [pendente] Implementar reciclagem/transmutação de recursos como mecânica.
+- [pendente] Implementar Super Blast com geração ternária e genealogia dos universos.
+- [pendente] Implementar ruínas/vestígios de ciclos anteriores.
+- [pendente] Implementar ameaça do Vazio Eterno com alertas, defesa e consequências reversíveis/testáveis.
+
+### Fase 7 — Civilizações, tripulações e multiverso em escala
+- [pendente] Expandir sociedades e economias com agentes determinísticos e assistência de IA.
+- [pendente] Permitir subagentes assumirem papéis operacionais em naves e estruturas.
+- [pendente] Implementar simulação abstrata fora da região ativa.
+- [pendente] Escalar catálogo, streaming e compartilhamento sem carregar o multiverso inteiro.
+- [pendente] Validar desempenho móvel, rede, segurança, recuperação e migrações.
+
+### Fase 8 — Validação integrada e publicação
+- [pendente] Testes unitários e de propriedade para determinismo, IDs e genealogia cósmica.
+- [pendente] Testes de integração de Cowila/agentes com validação determinística.
+- [pendente] Testes de persistência pública/privada e recuperação em dispositivos distintos.
+- [pendente] Testes visuais em navegador real e Android.
+- [pendente] CI verde em PR e deploy confirmado no GitHub Pages.
+- [pendente] Atualizar `AGENTS.md`, quadro de tarefas e documentação de arquitetura com o estado comprovado.
+
+## 10. Critérios de aceite globais
+
+O plano só poderá ser considerado implementado quando:
+1. Cowila existente for a autoridade Axioma Alfa sem duplicação de runtime ou orquestrador.
+2. Os papéis derivados de M′ e B′ estiverem representados de modo consistente e testável.
+3. A geração procedural for determinística, versionada e hierárquica.
+4. A regra ternária de universos-filhos for acionada apenas pelo evento cosmológico definido.
+5. A exploração tiver um ciclo jogável de pouso, exploração, descoberta, persistência e retorno.
+6. Descobertas públicas forem compartilhadas e privadas permanecerem privadas até publicação voluntária.
+7. Saves, construções e alterações de mundo sobreviverem a recarga e sincronização.
+8. IA generativa puder falhar sem interromper as regras essenciais do jogo.
+9. Testes, build, CI e publicação tiverem evidência verificável.
+10. Toda divergência entre MCR fonte, ficção do jogo e implementação estiver documentada.
+
+## 11. Registro de decisões e questões abertas
+
+### Decisões confirmadas por Tom
+- Cowila é o Axioma Alfa, autoridade suprema e criadora/administradora do multiverso ficcional.
+- Os agentes de IA são protetores do sistema; subagentes podem assumir personagens e papéis operacionais, inclusive pilotos e tripulantes.
+- O jogo busca uma experiência de exploração espacial de escopo semelhante a No Man's Sky, mantendo identidade original.
+- A estrutura multiversal é procedural e expansível, sem limite narrativo fixo, sujeita a limites técnicos.
+- Planetas têm identidade, seed e coordenadas permanentes; descobertas públicas aparecem no mapa compartilhado; privadas permanecem no save até publicação.
+- A MCR de Antonio Carlos Pinto é a base conceitual para a cosmologia ficcional.
+- A narrativa vigente é Mundo Virtual, sem a nomenclatura Matrix.
+
+### Questões que exigem especificação, não suposição
+- Relação exata entre os três documentos quando houver diferenças de formulação.
+- Definição matemática e narrativa das coordenadas/posicionamento dos universos-filhos.
+- Se e como M′ e B′ serão entidades personificadas, sistemas de regras ou apenas princípios.
+- Natureza, alcance e manifestações do Axioma Oculto/Vazio Eterno.
+- Modelo de backend definitivo para catálogo compartilhado e persistência; não presumir arquitetura antes da auditoria técnica e das decisões de infraestrutura.
+- Estado real de integração/deploy de cada PR citada; verificar no GitHub antes de declarar concluída.
+
+## 12. Regra de manutenção deste documento
+
+- Atualizar o checklist e o registro de decisões sempre que Tom decidir algo ou uma fase avançar.
+- Cada implementação deve ter tarefa própria no `docs/TASK-BOARD.md`, dono, branch e arquivos reservados.
+- Atualizar este plano e documentação técnica no mesmo conjunto de mudanças da entrega relevante.
+- Marcar [concluído] somente com evidência no repositório/testes/CI; caso contrário, usar [em andamento], [pendente] ou [pausado].
+- Não reordenar fases, cortar escopo ou alterar o cânone sem decisão de Tom.
