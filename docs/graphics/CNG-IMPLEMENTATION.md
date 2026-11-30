@@ -1,0 +1,40 @@
+# Cowila Neural Graphics (CNG) — implementação incremental
+
+## Estado
+
+- [x] T-226 reivindicada em `codex/cowila-neural-graphics`.
+- [x] Primeiro módulo puro de classificação de capacidades e resolução de perfis.
+- [ ] Integrar perfil ao `THREE.WebGLRenderer` após coordenação da reserva do motor.
+- [ ] Criar controles de qualidade na interface.
+- [ ] Medir desempenho em dispositivos reais e ajustar limiares.
+
+## Arquitetura existente auditada
+
+O jogo cria um único `THREE.WebGLRenderer` diretamente no construtor de `src/game/GameEngine.ts`. O renderer atual já reduz antialiasing e pixel ratio em cenários de software rendering e desativa sombras nesses casos. O loop chama `renderer.render(scene, camera)` diretamente, sem pipeline de pós-processamento identificado nesta auditoria inicial.
+
+O arquivo `src/components/GameCanvas.tsx` instancia o motor e apresenta uma tela de erro quando o WebGL não inicializa. A primeira fase do CNG não altera esses pontos centrais: fornece classificação e perfis testáveis, mantendo o caminho convencional como fallback.
+
+## Perfis iniciais
+
+| Perfil | Pixel ratio cap | Escala interna | Antialias | Sombras | Atmosfera | Vegetação |
+|---|---:|---:|---|---|---|---:|
+| Compatibilidade | 1.0 | 0.80 | Não | Não | Mínima | 50% |
+| Equilibrado | 1.2 | 0.90 | Não | Sim | Reduzida | 75% |
+| Aprimorado | 1.5 | 1.00 | Sim | Sim | Completa | 100% |
+
+Esses valores são parâmetros iniciais de perfil, ainda não aplicados ao renderer e sujeitos a benchmark. A classificação usa WebGL2, renderer de software, memória aproximada quando o navegador a expõe, núcleos lógicos e limite de textura. Ausência de dados não deve, isoladamente, reprovar o aparelho; ausência de WebGL2 ou renderer de software mantém o caminho de Compatibilidade.
+
+## Limites deliberados
+
+- CNG ainda não é DLSS, não contém modelo neural e não promete upscaling temporal, ray tracing ou geração de frames.
+- A detecção não usa a marca/modelo do aparelho como única fonte de decisão.
+- Pedidos manuais de qualidade não podem ultrapassar a segurança mínima do hardware.
+- O módulo não altera saves, física, simulação ou regras do jogo.
+- Nenhum recurso gráfico avançado será ativado por padrão antes de integração e testes em dispositivos reais.
+
+## Próximas etapas
+
+1. Integrar o perfil no construtor do renderer sem modificar o restante do loop.
+2. Introduzir controles persistentes de modo (Automático, Qualidade Máxima, Equilibrado e Compatibilidade).
+3. Medir FPS/frametime, memória, estabilidade e consumo em PC, Android moderno e Android antigo.
+4. Só então habilitar pós-processamento e técnicas de reconstrução adicionais, cada uma com detecção de suporte e fallback.
