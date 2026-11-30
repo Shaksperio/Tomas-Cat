@@ -24,6 +24,12 @@ O arquivo `src/components/GameCanvas.tsx` instancia o motor e apresenta uma tela
 
 Esses valores são parâmetros iniciais de perfil e já são aplicados pelo modo Automático ao criar o renderer; continuam sujeitos a benchmark. A classificação usa WebGL2, renderer de software, memória aproximada quando o navegador a expõe, núcleos lógicos e limite de textura. Ausência de dados não deve, isoladamente, reprovar o aparelho; ausência de WebGL2 ou renderer de software mantém o caminho de Compatibilidade.
 
+## Validação automatizada
+
+- GitHub Actions run #706: testes, TypeScript e build aprovados para o primeiro módulo isolado.
+- GitHub Actions run #710: testes, TypeScript e build aprovados após integrar o perfil Automático ao construtor do renderer. Deploy e health check foram corretamente ignorados por se tratar de uma pull request.
+- Ainda não há benchmark visual ou de desempenho em dispositivos físicos.
+
 ## Limites deliberados
 
 - CNG ainda não é DLSS, não contém modelo neural e não promete upscaling temporal, ray tracing ou geração de frames.
