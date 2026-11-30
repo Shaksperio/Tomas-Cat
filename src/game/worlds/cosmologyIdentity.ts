@@ -28,7 +28,7 @@ export interface CosmicIdentity {
 export interface CosmicGenerationDescriptor {
   readonly identity: CosmicIdentity;
   readonly generatorVersion: string;
-  /** Seed hexadecimal de 64 bits, derivada do ID e da versão do gerador. */
+  /** Seed hexadecimal de 128 bits, derivada do ID e da versão do gerador. */
   readonly seed: string;
 }
 
@@ -96,15 +96,15 @@ export function createCosmicIdentity(
   };
 }
 
-/** FNV-1a 64-bit sobre uma entrada ASCII canônica. */
+/** FNV-1a 128-bit sobre uma entrada ASCII canônica. */
 function hash64(value: string): string {
-  let hash = 0xcbf29ce484222325n;
-  const prime = 0x100000001b3n;
+  let hash = 0x6c62272e07bb014262b821756295c58dn;
+  const prime = 0x0000000001000000000000000000013bn;
   for (let index = 0; index < value.length; index += 1) {
     hash ^= BigInt(value.charCodeAt(index));
-    hash = BigInt.asUintN(64, hash * prime);
+    hash = BigInt.asUintN(128, hash * prime);
   }
-  return hash.toString(16).padStart(16, '0');
+  return hash.toString(16).padStart(32, '0');
 }
 
 export function createCosmicGenerationDescriptor(
