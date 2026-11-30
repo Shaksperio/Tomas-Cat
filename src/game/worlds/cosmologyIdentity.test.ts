@@ -55,13 +55,13 @@ test('rejeita segmentos e versões não canônicos', () => {
   assert.throws(() => createCosmicGenerationDescriptor(universe, '1.0/unsafe'), /generatorVersion/);
 });
 
-test('seed é reproduzível, tem 64 bits e muda com a versão do gerador', () => {
+test('seed é reproduzível, tem 128 bits e muda com a versão do gerador', () => {
   const universe = createCosmicIdentity('universe', 'u-001');
   const first = createCosmicGenerationDescriptor(universe, '1.0.0');
   const repeated = createCosmicGenerationDescriptor(universe, '1.0.0');
   const upgraded = createCosmicGenerationDescriptor(universe, '1.1.0');
 
-  assert.match(first.seed, /^[0-9a-f]{16}$/);
+  assert.match(first.seed, /^[0-9a-f]{32}$/);
   assert.equal(first.seed, repeated.seed);
   assert.notEqual(first.seed, upgraded.seed);
   assert.equal(first.identity.id, upgraded.identity.id);
