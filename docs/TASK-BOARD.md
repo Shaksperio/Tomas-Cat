@@ -36,6 +36,7 @@ IDs: `T-001`, `T-002`… sequenciais, nunca reutilizados.
 - [T-009] Persistência remota e sincronização (Worker, Durable Objects, D1) com infraestrutura própria — fase 6 do roteiro; confira com a tarefa T-103 antes
 - [T-010] Mundo evoluindo sem jogadores conectados — fase 7; depende de T-009
 - [T-011] Prova de ponta a ponta do Agent Gate com a lista de autores preenchida (caso "liberado") — **depende de ação humana** (`AGENT_GATE_AUTHORS`)
+- [T-226] Implementar renderização adaptativa Cowila Neural Graphics (CNG): manter caminho Three.js convencional para celulares antigos e criar aprimoramento progressivo opcional para dispositivos compatíveis — dono: pendente — branch: pendente — PR: pendente — reserva sugerida: `src/game/rendering/`, `src/game/style/`, componentes de configuração gráfica e testes; definir após auditoria — desde: pendente — nota: especificação registrada no plano mestre; não iniciar antes de reivindicar e auditar o pipeline real.
 - [T-221] Abertura cinematográfica de chegada planetária — dono: ChatGPT/Codex — branch: `codex/planetary-opening-cinematic` — PR: #99 — reserva: `src/components/OpeningCinematic.tsx`, `src/components/TitleScreen.tsx` — desde: 2026-11-21 — nota: CI verde no commit `6d5ab6c`; validação visual em navegador e integração final ainda pendentes
 
 
