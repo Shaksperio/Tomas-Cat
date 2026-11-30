@@ -18,7 +18,7 @@ Cada filho é identificado pelo endereço do pai, pelo tipo e por um segmento lo
 
 - **ID:** representa identidade lógica e não muda quando o algoritmo de geração evolui.
 - **Versão do gerador:** identifica o contrato de geração usado para reconstruir o conteúdo.
-- **Seed:** hash FNV-1a de 64 bits sobre namespace, versão do gerador e ID. A mesma tripla produz a mesma seed.
+- **Seed:** hash FNV-1a de 128 bits sobre namespace, versão do gerador e ID. A mesma tripla produz a mesma seed. É um hash determinístico não criptográfico; não serve como segredo, assinatura ou prova de integridade.
 - Uma nova versão do gerador pode produzir outra seed sem alterar a identidade do objeto.
 
 ## Limites deliberados desta entrega
