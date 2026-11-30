@@ -40,9 +40,11 @@ IDs: `T-001`, `T-002`… sequenciais, nunca reutilizados.
 
 - [T-222] Continuidade jogável da nova abertura: ponto de pouso inicial, primeiro encontro com organismo nativo, confronto ATB, mapeamento após vitória e desbloqueio persistente da forma — dono: ChatGPT/Codex — branch: `codex/playable-opening-continuity` — PR: #104 — reserva: `src/game/opening/`, `docs/gameplay/OPENING-FLOW-INTEGRATION.md`, testes correspondentes e inclusão do glob no `package.json`; não editar `GameEngine.ts`, `BattleStage.ts`, `GameHUD.tsx` ou `TitleScreen.tsx` sem liberação dos donos atuais — desde: 2026-11-22 — nota: contrato determinístico e documento de integração adicionados; CI automático não dispara porque `deploy-pages.yml` da branch-base não inclui `codex/original-world-narrative` nos alvos de PR; integração ao runtime depende de coordenação com Claude/Manus
 
-- [T-226] Renderização adaptativa Cowila Neural Graphics (CNG): detectar capacidades e estabelecer perfis convencionais/aprimorados — dono: pendente — branch: pendente — PR: pendente — reserva sugerida: `src/game/rendering/`, testes do módulo e `package.json` (script de testes); integração no renderer principal somente após auditoria e coordenação — nota: especificação está na branch `codex/mcr-cosmology-master-plan`; ainda não reivindicada.
 
 ## 3. Em andamento (reservadas)
+
+- [T-226] Renderização adaptativa Cowila Neural Graphics (CNG): detectar capacidades e estabelecer perfis convencionais/aprimorados — dono: ChatGPT/Codex — branch: `codex/cowila-neural-graphics` — PR: pendente — reserva: `src/game/rendering/`, `package.json` (somente script de testes), `docs/graphics/CNG-IMPLEMENTATION.md`; integração em `GameEngine.ts` e UI gráfica será reivindicada em etapa posterior após coordenação — desde: 2026-11-30 — escopo inicial: módulo puro de capacidades/perfis, fallback convencional obrigatório e testes; sem alterar renderer central nesta primeira entrega.
+
 
 - [T-225] Fundamento de identidade cosmológica determinística — IDs hierárquicos e seeds versionadas para universo/galáxia/sistema/estrela/planeta/lua — dono: ChatGPT/Codex — branch: `codex/cosmology-identity-foundation` — PR: #110 — reserva: `src/game/worlds/cosmologyIdentity.ts`, `src/game/worlds/cosmologyIdentity.test.ts`, `docs/architecture/COSMOLOGY-IDENTITY-CONTRACT.md` — desde: 2026-11-30 — escopo: módulo puro, determinístico e isolado; sem integração ao runtime/catálogo atual, sem regras físicas MCR não validadas e sem geração ternária; não editar `AGENTS.md`, `workers/`, `GameEngine.ts`, `worldCatalog.ts`, `portalWorlds.ts` ou arquivos reservados por outras IAs.
 
@@ -100,6 +102,8 @@ Revisões e pedidos ficam aqui, datados, com autor. Quem foi apontado responde n
 - 2026-11-29 — ChatGPT/Codex: T-224 reivindicada para documentar a base MCR e o contexto permanente do projeto; escopo limitado à documentação indicada, sem interferir nas tarefas e arquivos reservados por outras IAs.
 
 ## 6. Histórico de mudanças do quadro
+
+- 2026-11-30 — ChatGPT/Codex: T-226 reivindicada na branch `codex/cowila-neural-graphics`; escopo inicial isolado em `src/game/rendering/`, testes, `package.json` (script) e documentação CNG. O renderer principal permanece fora da reserva nesta primeira etapa.
 
 - 2026-11-29 — ChatGPT/Codex: T-224 reservada na `main`; plano mestre será preparado em branch isolada `codex/mcr-cosmology-master-plan`.
 - 2026-11-25 — ChatGPT/Codex: reivindicada T-223; PR #106 aberta em draft com arquitetura inicial do MCP read-only exclusivo do ChatGPT. A PR contém somente documentação; implementação e deploy ainda pendentes. Pasta isolada, sem tocar em `workers/`.
