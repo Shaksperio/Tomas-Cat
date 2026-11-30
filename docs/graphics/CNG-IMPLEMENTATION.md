@@ -27,9 +27,9 @@ Esses valores são parâmetros iniciais de perfil e já são aplicados pelo modo
 ## Validação automatizada
 
 - GitHub Actions run #706: testes, TypeScript e build aprovados para o primeiro módulo isolado.
-- GitHub Actions run #710: testes, TypeScript e build aprovados após integrar o perfil Automático ao construtor do renderer. Deploy e health check foram corretamente ignorados por se tratar de uma pull request.
+- GitHub Actions run #710: testes, TypeScript e build aprovados após integrar o perfil Automático ao construtor do renderer.
+- GitHub Actions run #713: testes, TypeScript e build aprovados novamente no commit de documentação anterior (30/11/2026). Job de build concluído com sucesso; deploy e health check foram corretamente ignorados por se tratar de uma pull request.
 - Ainda não há benchmark visual ou de desempenho em dispositivos físicos.
-
 
 ### Limite de compatibilidade do motor atual
 
@@ -45,7 +45,7 @@ A versão instalada do Three.js usa `WebGLRenderer` com requisito de WebGL2. Por
 
 ## Próximas etapas
 
-1. Introduzir controles persistentes de modo (Automático, Qualidade Máxima, Equilibrado e Compatibilidade), sem interferir em arquivos reservados por outras tarefas.
+1. Introduzir controles de modo (Automático, Qualidade Máxima, Equilibrado e Compatibilidade) em componente isolado, coordenando a integração com os arquivos de interface que estiverem reservados por outras tarefas.
 2. Medir FPS/frametime, memória, estabilidade e consumo em PC, Android moderno e Android antigo.
 3. Ajustar limiares com dados reais.
 4. Só então habilitar pós-processamento e técnicas de reconstrução adicionais, cada uma com detecção de suporte e fallback.
