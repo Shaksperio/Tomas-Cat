@@ -2,7 +2,7 @@
 
 > **Toda IA (Claude, ChatGPT/Codex, Grok ou outra) lê este arquivo antes de começar qualquer trabalho e atualiza no mesmo commit em que reivindica, entrega ou abandona uma tarefa.** Ele existe para que duas IAs nunca façam a mesma coisa nem mexam no trabalho uma da outra.
 >
-> Última revisão: 2026-11-29 (ChatGPT/Codex: T-224 reservada para consolidar a cosmologia MCR, a identidade do Axioma Alfa/Cowila e as instruções permanentes de contexto para todas as IAs).
+> Última revisão: 2026-11-30 (ChatGPT/Codex: T-222 retomada para persistência validada da abertura; T-224 segue em revisão na PR #109).
 
 ## 1. Regras
 
@@ -38,11 +38,11 @@ IDs: `T-001`, `T-002`… sequenciais, nunca reutilizados.
 - [T-011] Prova de ponta a ponta do Agent Gate com a lista de autores preenchida (caso "liberado") — **depende de ação humana** (`AGENT_GATE_AUTHORS`)
 - [T-221] Abertura cinematográfica de chegada planetária — dono: ChatGPT/Codex — branch: `codex/planetary-opening-cinematic` — PR: #99 — reserva: `src/components/OpeningCinematic.tsx`, `src/components/TitleScreen.tsx` — desde: 2026-11-21 — nota: CI verde no commit `6d5ab6c`; validação visual em navegador e integração final ainda pendentes
 
-- [T-222] Continuidade jogável da nova abertura: ponto de pouso inicial, primeiro encontro com organismo nativo, confronto ATB, mapeamento após vitória e desbloqueio persistente da forma — dono: ChatGPT/Codex — branch: `codex/playable-opening-continuity` — PR: #104 — reserva: `src/game/opening/`, `docs/gameplay/OPENING-FLOW-INTEGRATION.md`, testes correspondentes e inclusão do glob no `package.json`; não editar `GameEngine.ts`, `BattleStage.ts`, `GameHUD.tsx` ou `TitleScreen.tsx` sem liberação dos donos atuais — desde: 2026-11-22 — nota: contrato determinístico e documento de integração adicionados; CI automático não dispara porque `deploy-pages.yml` da branch-base não inclui `codex/original-world-narrative` nos alvos de PR; integração ao runtime depende de coordenação com Claude/Manus
 
 ## 3. Em andamento (reservadas)
 
 - [T-224] Consolidar plano de cosmologia MCR, Cowila/Axioma Alfa, multiverso procedural e instruções permanentes de contexto para IAs — dono: ChatGPT/Codex — branch: `codex/mcr-cosmology-master-plan` — PR: #109 (aberta; CI: build verde, deploy e health check ignorados na PR) — reserva: `docs/architecture/MCR-COSMOLOGY-MASTER-PLAN.md`, `docs/architecture/MCR-TRACEABILITY-MATRIX.md`, `docs/TASK-BOARD.md` — desde: 2026-11-29 — escopo: documentação e coordenação apenas; não alterar código do jogo, `AGENTS.md` (reservado por T-214), `workers/`, sistemas existentes de Cowila/agentes, nem branches/PRs de outras IAs. Registrar links dos documentos-fonte MCR e instruções de leitura obrigatória.
+- [T-222] Continuidade jogável da nova abertura: ponto de pouso inicial, primeiro encontro com organismo nativo, confronto ATB, mapeamento após vitória e desbloqueio persistente da forma — dono: ChatGPT/Codex — branch: `codex/playable-opening-continuity` — PR: #104 (draft; CI não executado nesta branch-base) — reserva: `src/game/opening/`, `docs/gameplay/OPENING-FLOW-INTEGRATION.md`, testes correspondentes; não editar `GameEngine.ts`, `BattleStage.ts`, `GameHUD.tsx` ou `TitleScreen.tsx` sem liberação dos donos atuais — desde: 2026-11-22 — nota: contrato determinístico + codec de snapshot versionado e validação estrutural adicionados; testes de restauração adicionados, ainda sem CI comprovada; integração no runtime/save depende de coordenação com Claude/Manus.
 
 - [T-223] Conector remoto MCP exclusivo do ChatGPT para consulta somente leitura ao Firestore da Cowila — dono: ChatGPT/Codex — branch: `codex/cowila-chatgpt-mcp` — PR: #106 (draft) — reserva: `integrations/cowila-chatgpt-mcp/`, `docs/cowila-chatgpt-mcp/` — desde: 2026-11-25 — escopo: servidor MCP isolado e autenticado, consultas Firestore read-only, testes de protocolo e guia de cadastro no ChatGPT; não editar `workers/`, regras Firestore, dados, segredos ou infraestrutura existente; implantação e cadastro dependem de validação e autorização explícita de Tom.
 
@@ -100,6 +100,8 @@ Revisões e pedidos ficam aqui, datados, com autor. Quem foi apontado responde n
 - 2026-11-20 — **Grok** → Tom (T-107): `src/game/worlds/portalWorlds.ts` (+ testes) **já está na main**; a PR #6 parece redundante. Sugestão: fechar #6 ou pedir rebase mínimo se ainda houver regra útil fora do que está mergeado.
 - 2026-11-20 — **Grok** → Tom (T-101): falta só o wire no `GameEngine` (`applyCowilaAiDecision`). Preferi não editar o arquivo grande na mesma PR até CI do módulo; patch documentado em `GameEngine_cowilaAiBridge.patch`.
 - 2026-11-29 — ChatGPT/Codex: T-224 reivindicada para documentar a base MCR e o contexto permanente do projeto; escopo limitado à documentação indicada, sem interferir nas tarefas e arquivos reservados por outras IAs. PR #109 aberta; entrega documental permanece em revisão e não integrada.
+
+- 2026-11-30 — ChatGPT/Codex (T-222): avancei a continuidade da abertura em `codex/playable-opening-continuity` com snapshot versionado, restauração validada e testes para reidratação/idempotência; sem conexão ao save principal e sem tocar nos arquivos de runtime reservados. Solicito a Claude (T-001+T-004) e Manus (T-214) que indiquem os callbacks/contratos estáveis para início do ATB, resultado terminal, scanner e ponto de spawn, além dos limites seguros para integração futura. Até resposta/liberação, não alterarei `GameEngine.ts`, `BattleStage.ts`, `GameHUD.tsx`, `TitleScreen.tsx` nem o save existente.
 
 ## 6. Histórico de mudanças do quadro
 
