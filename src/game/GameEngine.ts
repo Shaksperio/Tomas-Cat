@@ -364,7 +364,15 @@ export class GameEngine {
     this.sunLight = new THREE.DirectionalLight(0xfff1d6, 1.8);
     this.sunLight.position.set(28, 44, 22);
     this.sunLight.castShadow = this.graphicsProfile.shadows;
-    const shadowSize = isSmallScreen ? 512 : 1024;
+    // Allocate shadow-map resolution from the active CNG tier, not only viewport size.
+    // This is a real renderer setting: high-end devices gain sharper shadows while
+    // compatibility devices keep the shadow texture small to protect GPU memory.
+    const shadowSizeByTier = {
+      enhanced: isSmallScreen ? 1024 : 2048,
+      balanced: isSmallScreen ? 512 : 1024,
+      compatibility: isSmallScreen ? 256 : 512,
+    } as const;
+    const shadowSize = shadowSizeByTier[this.graphicsProfile.activeTier];
     this.sunLight.shadow.mapSize.width = shadowSize;
     this.sunLight.shadow.mapSize.height = shadowSize;
     this.sunLight.shadow.camera.near = 2;
