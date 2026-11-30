@@ -1,4 +1,5 @@
 import { saveProgressScore } from './saves/saveSelection';
+import { readBrowserGraphicsCapabilities, resolveGraphicsProfile, type GraphicsProfile } from './rendering/cng';
 import * as THREE from 'three';
 import {
   BossCheckpointData,
@@ -147,6 +148,7 @@ export class GameEngine {
   private readonly ownerId: string;
   private readonly saveKey: string;
   private readonly isSoftwareGl: boolean;
+  private readonly graphicsProfile: GraphicsProfile;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene: THREE.Scene;
   private readonly camera: THREE.PerspectiveCamera;
@@ -327,23 +329,12 @@ export class GameEngine {
     this.oracleAuthorized = ownerEmailVerified && ownerEmail.trim().toLowerCase() === 'antonyopintor@gmail.com';
     this.saveKey = `${SAVE_KEY}_${ownerId}`;
 
-    this.isSoftwareGl = (() => {
-      try {
-        const probe = document.createElement('canvas');
-        const gl = probe.getContext('webgl2') || probe.getContext('webgl');
-        if (!gl) return true;
-        const ext = gl.getExtension('WEBGL_debug_renderer_info');
-        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-        const gpu = String(gl.getParameter(param));
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
-        return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-      } catch {
-        return true;
-      }
-    })();
+    const graphicsCapabilities = readBrowserGraphicsCapabilities();
+    this.graphicsProfile = resolveGraphicsProfile('auto', graphicsCapabilities);
+    this.isSoftwareGl = !graphicsCapabilities.webgl || graphicsCapabilities.softwareRenderer;
 
     this.renderer = new THREE.WebGLRenderer({
-      antialias: !this.isSoftwareGl && window.devicePixelRatio <= 1.5,
+      antialias: this.graphicsProfile.antialias && window.devicePixelRatio <= 1.5,
       powerPreference: 'high-performance',
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -353,11 +344,12 @@ export class GameEngine {
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
     const isSmallScreen = width < 768;
-    this.renderer.setPixelRatio(
-      this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, isSmallScreen ? 1.1 : 1.25),
-    );
+    const pixelRatioCap = isSmallScreen
+      ? Math.min(this.graphicsProfile.pixelRatioCap, 1.1)
+      : this.graphicsProfile.pixelRatioCap;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, pixelRatioCap) * this.graphicsProfile.renderScale);
     this.renderer.setSize(width, height);
-    this.renderer.shadowMap.enabled = !this.isSoftwareGl;
+    this.renderer.shadowMap.enabled = this.graphicsProfile.shadows;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.domElement.style.touchAction = 'none';
     container.appendChild(this.renderer.domElement);
@@ -373,7 +365,7 @@ export class GameEngine {
 
     this.sunLight = new THREE.DirectionalLight(0xfff1d6, 1.8);
     this.sunLight.position.set(28, 44, 22);
-    this.sunLight.castShadow = !this.isSoftwareGl;
+    this.sunLight.castShadow = this.graphicsProfile.shadows;
     const shadowSize = isSmallScreen ? 512 : 1024;
     this.sunLight.shadow.mapSize.width = shadowSize;
     this.sunLight.shadow.mapSize.height = shadowSize;
