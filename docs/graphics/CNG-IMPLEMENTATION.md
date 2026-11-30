@@ -30,6 +30,11 @@ Esses valores são parâmetros iniciais de perfil e já são aplicados pelo modo
 - GitHub Actions run #710: testes, TypeScript e build aprovados após integrar o perfil Automático ao construtor do renderer. Deploy e health check foram corretamente ignorados por se tratar de uma pull request.
 - Ainda não há benchmark visual ou de desempenho em dispositivos físicos.
 
+
+### Limite de compatibilidade do motor atual
+
+A versão instalada do Three.js usa `WebGLRenderer` com requisito de WebGL2. Portanto, o perfil CNG Compatibility reduz custo gráfico em aparelhos modestos **que ainda suportam WebGL2**; ele não transforma o renderer atual em WebGL1. Dispositivos sem WebGL2 continuam sem suporte nesta etapa e exigiriam um renderer legado separado ou outra estratégia de fallback, a ser avaliada sem comprometer o motor principal.
+
 ## Limites deliberados
 
 - CNG ainda não é DLSS, não contém modelo neural e não promete upscaling temporal, ray tracing ou geração de frames.
