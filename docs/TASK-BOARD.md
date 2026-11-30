@@ -2,7 +2,7 @@
 
 > **Toda IA (Claude, ChatGPT/Codex, Grok ou outra) lê este arquivo antes de começar qualquer trabalho e atualiza no mesmo commit em que reivindica, entrega ou abandona uma tarefa.** Ele existe para que duas IAs nunca façam a mesma coisa nem mexam no trabalho uma da outra.
 >
-> Última revisão: 2026-11-29 (ChatGPT/Codex: T-224 reservada para consolidar a cosmologia MCR, a identidade do Axioma Alfa/Cowila e as instruções permanentes de contexto para todas as IAs).
+> Última revisão: 2026-11-30 (ChatGPT/Codex: registrada T-226 para renderização adaptativa CNG) (ChatGPT/Codex: T-224 reservada para consolidar a cosmologia MCR, a identidade do Axioma Alfa/Cowila e as instruções permanentes de contexto para todas as IAs).
 
 ## 1. Regras
 
@@ -39,6 +39,8 @@ IDs: `T-001`, `T-002`… sequenciais, nunca reutilizados.
 - [T-221] Abertura cinematográfica de chegada planetária — dono: ChatGPT/Codex — branch: `codex/planetary-opening-cinematic` — PR: #99 — reserva: `src/components/OpeningCinematic.tsx`, `src/components/TitleScreen.tsx` — desde: 2026-11-21 — nota: CI verde no commit `6d5ab6c`; validação visual em navegador e integração final ainda pendentes
 
 - [T-222] Continuidade jogável da nova abertura: ponto de pouso inicial, primeiro encontro com organismo nativo, confronto ATB, mapeamento após vitória e desbloqueio persistente da forma — dono: ChatGPT/Codex — branch: `codex/playable-opening-continuity` — PR: #104 — reserva: `src/game/opening/`, `docs/gameplay/OPENING-FLOW-INTEGRATION.md`, testes correspondentes e inclusão do glob no `package.json`; não editar `GameEngine.ts`, `BattleStage.ts`, `GameHUD.tsx` ou `TitleScreen.tsx` sem liberação dos donos atuais — desde: 2026-11-22 — nota: contrato determinístico e documento de integração adicionados; CI automático não dispara porque `deploy-pages.yml` da branch-base não inclui `codex/original-world-narrative` nos alvos de PR; integração ao runtime depende de coordenação com Claude/Manus
+
+- [T-226] Renderização adaptativa Cowila Neural Graphics (CNG): detectar capacidades e estabelecer perfis convencionais/aprimorados — dono: pendente — branch: pendente — PR: pendente — reserva sugerida: `src/game/rendering/`, testes do módulo e `package.json` (script de testes); integração no renderer principal somente após auditoria e coordenação — nota: especificação está na branch `codex/mcr-cosmology-master-plan`; ainda não reivindicada.
 
 ## 3. Em andamento (reservadas)
 
