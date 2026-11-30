@@ -28,7 +28,7 @@ Esses valores são parâmetros iniciais de perfil e já são aplicados pelo modo
 
 - GitHub Actions run #706: testes, TypeScript e build aprovados para o primeiro módulo isolado.
 - GitHub Actions run #710: testes, TypeScript e build aprovados após integrar o perfil Automático ao construtor do renderer.
-- GitHub Actions run #713: testes, TypeScript e build aprovados novamente no commit de documentação anterior (30/11/2026). Job de build concluído com sucesso; deploy e health check foram corretamente ignorados por se tratar de uma pull request.
+- GitHub Actions run #714 (HEAD `ba9bc83edfd2f4724f95781bc42dea62b6c125d6`): testes, TypeScript e build aprovados. O job `build` concluiu com sucesso; `deploy` e `Post-deploy health check` foram corretamente ignorados por se tratar de uma pull request.
 - Ainda não há benchmark visual ou de desempenho em dispositivos físicos.
 
 ### Limite de compatibilidade do motor atual
