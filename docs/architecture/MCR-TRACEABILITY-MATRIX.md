@@ -30,9 +30,28 @@ As fontes são teorias autorais/especulativas. O jogo pode adotar suas ideias co
 | TR-09 | Ciclos anteriores, herança causal e vestígios | MCR-01, pp. 10 e 29; MCR-02, capítulos sobre Super Blast e universos-filhos; MCR-03, fases V–VII | Vestígios e propriedades herdadas podem orientar exploração e lore, preservando a distinção entre herança e cópia | Geração procedural, descobertas e registro histórico | **Pendente** |
 | TR-10 | Separação entre hipótese MCR e ciência estabelecida | Aviso de classificação em MCR-03, p. 3; enquadramento da proposta em MCR-01, pp. 3–5 | Materiais do jogo podem tratar MCR como cosmologia interna; materiais científicos devem rotular hipótese, evidência e consenso separadamente | Documentação, diálogos e textos de codex | **Concluído como regra editorial** |
 
-## 3. Inventário técnico — não presumir implementação
+## 3. Inventário técnico — auditoria somente leitura da `main`
 
-O repositório contém sistemas de sociedade/agentes e runtime da Cowila em `src/game/society/` e `workers/cowila-ai/`, além de sistemas de mundos em `src/game/worlds/`. Isso não comprova a existência de um catálogo multiversal, motor cosmológico MCR, geração ternária ou persistência compartilhada de universos.
+A inspeção dos arquivos abaixo confirma fundamentos reutilizáveis, mas **não** confirma um motor cosmológico MCR, catálogo multiversal completo, geração ternária de universos ou persistência compartilhada entre universos.
+
+| Capacidade existente | Arquivos/contratos observados | O que o código realmente faz | Limite comprovado |
+|---|---|---|---|
+| Coordenação estratégica local da Cowila | `src/game/society/agents/cowilaCoordinator.ts` | `runCowilaStrategicCycle` lê snapshot/memória e emite diretivas e blueprints determinísticos; `blueprintToProposedProject` cria projeto proposto | O módulo declara que não chama LLM, não executa movimentos nem altera recursos. Não é um motor cosmológico |
+| Propostas generativas remotas | `src/game/society/agents/cowilaAiClient.ts`, `cowilaAiBridge.ts` | Cliente envia snapshot ao endpoint `/v1/decisions`; ponte resolve skill canônica e revalida tick, agente, profissão e tipo de tarefa antes de chamar `scheduleAiSpecialistTask` | Modelo remoto só propõe; a simulação continua autoridade final. O endpoint padrão ainda aponta para Worker Cloudflare |
+| Runtime remoto e allowlist | `workers/cowila-ai/src/agentRuntime.ts`, `workers/cowila-ai/src/index.ts` | Worker mantém catálogo/allowlist de skills, limite de delegação e até três propostas por ciclo; expõe chat/oráculo e decisões para a sociedade | O Worker contém prompts legados explícitos de Matrix no modo de jogo e um modo training que diz estar fora do jogo e rejeita a lore. Nenhum dos dois foi reconciliado com o cânone Mundo Virtual/MCR. A T-224 não autoriza editar esse Worker |
+| Simulação social autoritativa | `src/game/society/simulation.ts` | Atualiza agentes, tarefas, recursos, relações, eventos, disciplina e aceita propostas após validação; exporta/restaura estado | Persistência é por export/restore em memória; isso não prova backend compartilhado ou simulação contínua offline |
+| Isolamento de sociedade por mundo | `src/game/society/worldSocietyRegistry.ts` | Mantém uma `SocietySimulation` em memória por ID de mundo e permite snapshot, avanço e export/restore | Comentário do próprio módulo diz que não implica persistência, rede, execução em background nem ligação com cena Three.js |
+| Runtime de agentes por mundo | `src/game/society/agents/worldAgentRuntimeRegistry.ts` | Mantém runtimes de agentes separados por mundo, com export/restore | Não é um catálogo multiversal nem sincronização persistente |
+| Construção validada | `src/game/society/worldConstructionRuntime.ts` | Valida projetos, acompanha tarefas e publica placements de módulos aprovados | Emite placements; não cria geometria nem altera diretamente a cena Three.js |
+| Catálogo e transição entre mundos | `src/game/worlds/worldCatalog.ts`, `portalWorlds.ts`, `worldSceneManager.ts` | Registra mundos, contratos de portal, progresso/âncoras e ciclo de vida de raízes de cena | Não equivale a geração procedural de universos; a própria documentação do jogo marca mundos não integrados como planejados |
+| Geração de cenários existentes | `src/game/worlds/crystalArchipelago.ts`, `hiddenNewYork.ts` | Construtores de ambientes específicos | Não implementam Super Blast, geração ternária, causalidade MCR ou herança entre ciclos |
+
+### 3.1 Conflitos documentais que exigem coordenação, não correção improvisada
+
+- `AGENTS.md` ainda descreve Matrix como diretriz atual e fixa o roteiro da seção 5. A conciliação permanece bloqueada pela reserva T-214 e pelo P2 da revisão.
+- `workers/cowila-ai/src/index.ts` contém prompts de jogo que nomeiam Cowila como Oráculo da Matrix e Tomas como O Escolhido. O modo training declara explicitamente que a Cowila está fora do jogo e não deve usar lore ou skills ficcionais. Isso é comportamento de código real, não apenas texto histórico.
+- O Worker e a coordenação determinística local têm papéis distintos já implementados. A adoção da cosmologia MCR deve definir como esses componentes existentes se relacionam, sem criar outro agente, outro orquestrador ou trocar silenciosamente o comportamento do modo training.
+- Esses arquivos estão fora da reserva documental da T-224. Registrar achados e abrir coordenação/tarefa própria antes de qualquer alteração.
 
 Auditoria futura deve registrar para cada capacidade: caminho do código, API/contrato, testes, estado de integração e evidência de Actions. Não mapear um conceito para um módulo apenas porque o nome parece semelhante.
 
