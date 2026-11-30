@@ -14,12 +14,13 @@ Antes de responder sobre arquitetura, narrativa, cosmologia, Cowila, agentes, ex
 1. Leia `AGENTS.md` na raiz para conhecer a stack, as regras de engenharia e o estado técnico já registrado.
 2. Leia integralmente `docs/TASK-BOARD.md`. Respeite donos, branches, reservas, tarefas em andamento e pedidos de coordenação. Não altere arquivos reservados por outra IA.
 3. Leia este documento (`docs/architecture/MCR-COSMOLOGY-MASTER-PLAN.md`) para compreender o cânone atualizado, a base MCR, a hierarquia cosmológica, a arquitetura de IA e o roteiro de evolução.
-4. Leia `docs/architecture/AI-COORDINATION.md` apenas como histórico, pois o próprio arquivo declara que foi substituído pelo `docs/TASK-BOARD.md`.
-5. Antes de implementar, confira o código e os testes atuais. Não deduza que uma funcionalidade existe apenas porque aparece neste plano ou em documentação antiga. Atualize o quadro e reivindique uma tarefa antes de editar.
-6. Ao terminar qualquer mudança, atualize os documentos afetados, os estados do quadro e os testes. Não declare CI, integração ou deploy concluídos sem consultar a execução real do GitHub Actions.
-7. Se houver conflito entre este documento, documentação antiga e uma decisão explícita mais recente de Tom, prevalece a decisão explícita mais recente de Tom. Registre a divergência no quadro; não apague silenciosamente o histórico.
-8. Não crie uma segunda Cowila, um segundo orquestrador, catálogo de agentes, memória, política, sistema de skills ou runtime paralelo. Primeiro localize e reutilize os sistemas já existentes.
-9. Este documento é uma especificação e um mapa de contexto, não uma autorização para editar áreas reservadas, integrar PRs, publicar no Pages ou substituir decisões técnicas pendentes.
+4. Leia a [Matriz de rastreabilidade MCR](MCR-TRACEABILITY-MATRIX.md) para localizar conceitos nas fontes e distinguir texto autoral, interpretação ficcional, decisão de Tom e proposta técnica. Trate seus localizadores OCR como preliminares até conferir os originais.
+5. Leia `docs/architecture/AI-COORDINATION.md` apenas como histórico, pois o próprio arquivo declara que foi substituído pelo `docs/TASK-BOARD.md`.
+6. Antes de implementar, confira o código e os testes atuais. Não deduza que uma funcionalidade existe apenas porque aparece neste plano ou em documentação antiga. Atualize o quadro e reivindique uma tarefa antes de editar.
+7. Ao terminar qualquer mudança, atualize os documentos afetados, os estados do quadro e os testes. Não declare CI, integração ou deploy concluídos sem consultar a execução real do GitHub Actions.
+8. Se houver conflito entre este documento, documentação antiga e uma decisão explícita mais recente de Tom, prevalece a decisão explícita mais recente de Tom. Registre a divergência no quadro; não apague silenciosamente o histórico.
+9. Não crie uma segunda Cowila, um segundo orquestrador, catálogo de agentes, memória, política, sistema de skills ou runtime paralelo. Primeiro localize e reutilize os sistemas já existentes.
+10. Este documento é uma especificação e um mapa de contexto, não uma autorização para editar áreas reservadas, integrar PRs, publicar no Pages ou substituir decisões técnicas pendentes.
 
 ### Regra de precedência do cânone
 
