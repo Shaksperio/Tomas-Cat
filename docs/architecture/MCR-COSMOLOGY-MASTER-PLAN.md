@@ -2,7 +2,7 @@
 
 > **Documento de contexto obrigatório para todas as IAs que trabalhem no Tomas Vagabundo.**
 >
-> Última atualização: 2026-11-29  
+> Última atualização: 2026-11-30  
 > Repositório: https://github.com/Shaksperio/Tomas-Cat  
 > Responsável pelas decisões de produto e cânone: Tom (Antonio Carlos Pinto).  
 > Status: **plano conceitual registrado; implementação no jogo ainda não iniciada por este documento**.
@@ -235,6 +235,42 @@ Implementar incrementalmente, começando pelo loop de jogo vertical e testável.
 - **Originalidade:** referências de gênero não autorizam cópia de propriedade intelectual.
 - **Acessibilidade narrativa:** comunicar riscos e eventos cósmicos com alertas, pistas e opções de abrigo/retirada.
 
+
+### 8.1 Renderização adaptativa — Cowila Neural Graphics (CNG)
+
+**Decisão de produto confirmada por Tom (2026-11-30):** Tomas-Cat terá duas modalidades gráficas coexistentes. A renderização aprimorada será usada em dispositivos compatíveis; a renderização convencional permanecerá disponível como caminho de compatibilidade, especialmente para celulares antigos. O CNG não será requisito para iniciar ou jogar.
+
+**CNG Enhanced — renderização aprimorada (planejada):**
+- Iluminação, sombras, materiais e detalhes de superfície com qualidade escalável.
+- Vegetação, personagens e efeitos atmosféricos (nuvens, névoa e iluminação volumétrica) aprimorados conforme capacidade do dispositivo.
+- Técnicas temporais de reconstrução/aprimoramento de imagem quando houver dados e suporte adequados.
+- Recursos de IA gráfica somente quando houver runtime, modelo, memória e hardware compatíveis; não presumir equivalência técnica com NVIDIA DLSS nem prometer geração de frames sem protótipo e medição.
+
+**CNG Compatibility — renderização convencional (obrigatória como fallback):**
+- Manter o caminho Three.js convencional e a jogabilidade essencial.
+- Permitir materiais e shaders leves, sombras/efeitos reduzidos, menor resolução interna e menor densidade de partículas/vegetação.
+- Não depender de inferência de IA, APIs gráficas avançadas ou GPU dedicada.
+- Garantir que aparelhos antigos continuem podendo abrir e jogar, dentro dos limites reais de memória e desempenho do navegador.
+
+**Seleção e controle de qualidade:**
+- Modo Automático: detectar capacidades e selecionar uma configuração conservadora; monitorar desempenho e ajustar qualidade sem alterar regras de jogo.
+- Qualidade Máxima: priorizar fidelidade visual, respeitando limites térmicos e de memória.
+- Equilibrado: balancear qualidade, fluidez e consumo.
+- Compatibilidade: priorizar ampla compatibilidade e baixo consumo.
+- A troca entre modalidades deve ocorrer sem perda de progresso; reinício só será necessário se a API/renderizador ou o dispositivo exigir.
+- Expor limites e motivo de fallback de forma compreensível; não classificar um aparelho apenas pela marca/modelo.
+
+**Arquitetura e restrições:**
+- CNG será um módulo independente sobre o motor atual React/TypeScript/Three.js/Vite; não substituir o motor nem criar dependência obrigatória de aplicativo Windows ou de tecnologia proprietária.
+- Investigar primeiro o renderer, shaders, materiais, pós-processamento, alvos de renderização, limites WebGL/WebGPU e fluxo de cena efetivamente usados no código.
+- Preferir recursos progressivos e portáveis (por exemplo, LOD, instancing, frustum/occlusion culling, resolução dinâmica e pós-processamento seletivo); recursos avançados devem ser detectados e ter fallback.
+- IA em tempo real não controlará cada frame por chamada remota. Qualquer inferência local deve ser opcional, limitada por orçamento de GPU/memória e desligável.
+- Preservar GitHub Pages e suporte a PC e Android; validar em navegadores e GPUs variados.
+
+**Protótipo e critérios de validação:** começar com três alvos visuais — Tomas, vegetação e iluminação/atmosfera planetária. Comparar CNG Enhanced e Compatibility em dispositivos representativos (PC, Android moderno e Android antigo), registrando FPS/frametime, memória, tempo de carregamento, temperatura/consumo quando mensurável, estabilidade e qualidade visual. Não declarar ganho ou compatibilidade sem medições reproduzíveis.
+
+**Estado:** especificação aprovada por Tom; implementação, benchmark e integração ainda pendentes. A tecnologia é inspirada na categoria de aprimoramento gráfico neural, não uma implementação oficial ou equivalente certificada ao DLSS.
+
 ## 9. Plano de execução — checklist mestre
 
 Estados: **[concluído]** comprovado no repositório; **[em andamento]** trabalho reivindicado/ativo; **[pendente]** ainda não implementado ou sem validação; **[pausado]** bloqueado por dependência ou decisão. A presença neste plano não prova que uma funcionalidade está implementada.
@@ -309,6 +345,17 @@ Estados: **[concluído]** comprovado no repositório; **[em andamento]** trabalh
 - [pendente] CI verde em PR e deploy confirmado no GitHub Pages.
 - [pendente] Atualizar `AGENTS.md`, quadro de tarefas e documentação de arquitetura com o estado comprovado.
 
+
+### Fase 9 — Renderização adaptativa CNG
+- [pendente] Auditar o pipeline real Three.js/WebGL/WebGPU, materiais, luzes, pós-processamento e limites de compatibilidade.
+- [pendente] Definir matriz de capacidades e orçamento de desempenho para PC, Android moderno e Android antigo.
+- [pendente] Implementar/validar primeiro o caminho CNG Compatibility e garantir fallback para aparelhos limitados.
+- [pendente] Criar módulo independente CNG Enhanced com recursos progressivos e detecção de suporte.
+- [pendente] Implementar os modos Automático, Qualidade Máxima, Equilibrado e Compatibilidade.
+- [pendente] Prototipar aprimoramento visual de Tomas, vegetação e iluminação/atmosfera.
+- [pendente] Medir FPS/frametime, memória, estabilidade, consumo/temperatura quando disponível e qualidade visual em dispositivos reais.
+- [pendente] Validar GitHub Pages, navegadores e Android; documentar os resultados antes de habilitar recursos por padrão.
+
 ## 10. Critérios de aceite globais
 
 O plano só poderá ser considerado implementado quando:
@@ -333,6 +380,8 @@ O plano só poderá ser considerado implementado quando:
 - Planetas têm identidade, seed e coordenadas permanentes; descobertas públicas aparecem no mapa compartilhado; privadas permanecem no save até publicação.
 - A MCR de Antonio Carlos Pinto é a base conceitual para a cosmologia ficcional.
 - A narrativa vigente é Mundo Virtual, sem a nomenclatura Matrix.
+
+- A renderização terá duas modalidades: CNG Enhanced para dispositivos compatíveis e CNG Compatibility (renderização convencional) para celulares antigos e hardware limitado. CNG será opcional, com seleção Automático/Qualidade Máxima/Equilibrado/Compatibilidade; a implementação ainda depende de auditoria, protótipo e benchmarks.
 
 ### Questões que exigem especificação, não suposição
 - Relação exata entre os três documentos quando houver diferenças de formulação.
