@@ -147,7 +147,6 @@ export class GameEngine {
   private readonly callbacks: EngineCallbacks;
   private readonly ownerId: string;
   private readonly saveKey: string;
-  private readonly isSoftwareGl: boolean;
   private readonly graphicsProfile: GraphicsProfile;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene: THREE.Scene;
@@ -331,7 +330,6 @@ export class GameEngine {
 
     const graphicsCapabilities = readBrowserGraphicsCapabilities();
     this.graphicsProfile = resolveGraphicsProfile('auto', graphicsCapabilities);
-    this.isSoftwareGl = !graphicsCapabilities.webgl || graphicsCapabilities.softwareRenderer;
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: this.graphicsProfile.antialias && window.devicePixelRatio <= 1.5,
