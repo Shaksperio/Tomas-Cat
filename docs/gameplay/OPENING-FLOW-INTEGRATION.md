@@ -26,6 +26,18 @@ Ele não substitui os sistemas existentes nem simula seus resultados.
 7. Falha de save não deve anunciar desbloqueio ao jogador. A confirmação visual só ocorre após persistência bem-sucedida.
 8. O jogador pode pular a cinematografia, mas isso não deve pular os pré-requisitos jogáveis nem conceder a forma.
 
+## Snapshot de progresso adicionado nesta etapa
+
+`src/game/opening/openingProgressStore.ts` fornece serialização e restauração versionadas do fluxo:
+
+- envelope com `schemaVersion` para permitir migrações futuras;
+- validação dos identificadores, IDs de eventos e fase declarada;
+- rejeição de JSON inválido, versões desconhecidas, eventos duplicados e estados incompatíveis;
+- preservação obrigatória da identidade do organismo nativo;
+- restauração sem repetir eventos idempotentes já processados.
+
+O módulo é um codec puro. **Ainda não grava no save principal nem altera Firebase/local storage.** O adaptador de persistência só poderá ser conectado depois da coordenação com o dono do sistema de save. O jogo não deve anunciar desbloqueios com base em um snapshot rejeitado.
+
 ## Adaptadores a implementar quando os arquivos estiverem liberados
 
 - `LandingAdapter`: emite o pouso real e garante spawn no local correspondente.
@@ -37,4 +49,4 @@ Ele não substitui os sistemas existentes nem simula seus resultados.
 
 ## Limites desta PR
 
-Os adaptadores não são implementados nesta etapa porque os pontos de integração no motor, batalha, HUD, scanner e save estão reservados por outros agentes. A camada aqui entregue é um contrato determinístico e testável, não uma integração funcional end-to-end.
+Os adaptadores não são implementados nesta etapa porque os pontos de integração no motor, batalha, HUD, scanner e save estão reservados por outros agentes. A camada aqui entregue é um contrato determinístico, com codec de snapshot e testes; não é uma integração funcional end-to-end.
