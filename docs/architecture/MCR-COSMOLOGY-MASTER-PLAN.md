@@ -307,12 +307,35 @@ Estados: **[concluído]** comprovado no repositório; **[em andamento]** trabalh
 - [pendente] Validar compatibilidade de seeds e versões de gerador em atualizações futuras.
 
 ### Fase 4 — Exploração jogável
-- [pendente] Fechar a abertura narrativa e continuidade jogável pouso → contato → mapeamento → forma, coordenando PRs #99/#104.
-- [pendente] Criar primeiro planeta explorável com biomas, clima, fauna/flora e recursos.
-- [pendente] Integrar mapeamento/catalogação de organismos ao progresso do jogador.
+- [em andamento] Entregar o primeiro ciclo narrativo e jogável completo, coordenando PRs #99/#104 e dependências do Planeta 001. Esta é uma prioridade explícita de produto, não apenas uma cena cinematográfica.
+- [pendente] **Etapa 1 — Chegada:** Tomas chega em sua nave ao Planeta 001; apresentar aproximação, entrada atmosférica, pouso e estado inicial do local.
+- [pendente] **Etapa 2 — Protocolo Cowila:** após o pouso, Cowila inicia e apresenta o protocolo de exploração; verifica nave/sistemas, condições ambientais, missão e objetivos iniciais, orientando o jogador sem retirar seu controle.
+- [pendente] **Etapa 3 — Saída da nave:** o jogador assume o controle de Tomas e sai fisicamente da nave; estabelecer o ponto de entrada/saída e a transição jogável entre interior e superfície.
+- [pendente] **Etapa 4 — Exploração do planeta:** habilitar movimentação livre no entorno do pouso, leitura do ambiente e descoberta de pontos de interesse, com feedback de Cowila.
+- [pendente] **Etapa 5 — Primeiro contato:** apresentar um organismo nativo vivo e realizar o primeiro encontro; confronto ATB somente se a situação narrativa exigir, sem tornar combate obrigatório para todo contato.
+- [pendente] **Etapa 6 — Mapeamento e forma orgânica:** Tomas escaneia/mapeia o organismo; Cowila valida e registra a descoberta; desbloquear a forma orgânica correspondente e persistir o progresso no save do jogador.
+- [pendente] Criar primeiro planeta explorável com biomas, clima, fauna/flora e recursos, garantindo que o Planeta 001 suporte o ciclo acima.
+- [pendente] Integrar mapeamento/catalogação de organismos ao progresso do jogador e ao catálogo de descobertas.
 - [pendente] Implementar nave pilotável, pouso/decolagem e transição superfície/órbita.
 - [pendente] Criar loop de exploração, coleta, crafting, base e retorno.
 - [pendente] Expandir para sistemas estelares, viagens e mapa estelar.
+
+
+
+#### 4.1 Prioridade narrativa e primeiro ciclo obrigatório
+
+A sequência abaixo é a primeira experiência central do jogador e deve ser implementada e validada de ponta a ponta, preservando a ordem causal. Ela não pode ser substituída por tarefas secundárias de personagem, cosméticos ou sistemas avançados:
+
+1. **Tomas chega em sua nave.** A abertura mostra a aproximação e o pouso no Planeta 001.
+2. **Cowila inicia o protocolo de exploração.** A IA da nave apresenta diagnóstico, condições do planeta e objetivos iniciais.
+3. **O jogador sai da nave.** A transição precisa ser jogável, com controle de Tomas na superfície.
+4. **Começa a exploração do planeta.** O jogador pode percorrer o ambiente e receber orientação contextual de Cowila.
+5. **Acontece o primeiro contato com um organismo nativo.** O encontro é uma descoberta narrativa; combate ATB ocorre apenas quando adequado ao contexto.
+6. **Tomas mapeia o organismo e desbloqueia sua forma orgânica.** O scanner/catalogador registra a espécie, a transformação correspondente é liberada e o progresso é salvo.
+
+**Critério de aceite do ciclo:** um jogador novo consegue iniciar uma sessão e completar as seis etapas na ordem, sem comandos de depuração; os gatilhos, diálogos, transições e desbloqueio funcionam no runtime real; o desbloqueio permanece após salvar, sair e continuar; e a experiência é testada em desktop e controles móveis. Abertura cinematográfica isolada, testes unitários isolados ou documentação não contam como conclusão do ciclo.
+
+**Dependências e governança:** coordenar PRs #99 (cinemática), #104 (continuidade), #108 (Planeta 001) e contratos dos sistemas existentes; respeitar reservas de arquivos e obter autorização antes de tocar nos arquivos de outros responsáveis. Não criar uma segunda implementação de Cowila, scanner, catálogo ou save.
 
 ### Fase 5 — Descobertas e persistência multijogador
 - [pendente] Definir modelo de catálogo procedural, registro público, save privado e mutações do mundo.
