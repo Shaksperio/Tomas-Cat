@@ -279,7 +279,7 @@ Estados: **[concluído]** comprovado no repositório; **[em andamento]** trabalh
 - [concluído] Registrar este plano mestre e as fontes MCR no repositório (T-224).
 - [concluído] Registrar instruções de leitura obrigatória e precedência documental para IAs neste documento.
 - [pendente] Conciliar as seções históricas de `AGENTS.md` com a narrativa atual, respeitando a reserva de T-214 e obtendo coordenação/ autorização antes de editar.
-- [pendente] Fazer inventário atualizado do código, PRs e branches de abertura, portais, mundos, sociedade, Cowila e agentes.
+- [em andamento] Fazer inventário atualizado do código, PRs e branches de abertura, portais, mundos, sociedade, Cowila e agentes; auditoria inicial de sociedade/agentes/Worker registrada na matriz MCR em 2026-12-01, ainda faltam contratos completos, cobertura de testes e validação de integração.
 - [pendente] Criar/atualizar um glossário canônico para nomes, conceitos MCR, identidades e termos de jogo.
 
 ### Fase 1 — Especificação cosmológica
@@ -292,8 +292,8 @@ Estados: **[concluído]** comprovado no repositório; **[em andamento]** trabalh
 - [pendente] Definir o que é lei invariável, evento raro, fenômeno observável e interpretação cultural dentro do universo.
 
 ### Fase 2 — Auditoria e integração da Cowila e agentes existentes
-- [pendente] Mapear a implementação real de Cowila, sociedade, orquestrador, skills, memória, aprendizado e Worker.
-- [pendente] Identificar contratos existentes e pontos de extensão seguros; não criar duplicatas.
+- [em andamento] Mapear a implementação real de Cowila, sociedade, orquestrador, skills, memória, aprendizado e Worker; inventário inicial confirmou os módulos locais determinísticos, ponte de propostas remotas, registries por mundo e Worker independente; revisar testes e ligação com o GameEngine ainda pendente.
+- [em andamento] Identificar contratos existentes e pontos de extensão seguros; não criar duplicatas; já foram localizados os contratos de propostas/skills, exportação-restauração de simulação e isolamento por mundo, faltando mapear o fluxo completo de execução e autorização.
 - [pendente] Especificar autoridade, permissões, auditoria e validação das propostas de agentes.
 - [pendente] Especificar como subagentes assumem papéis de personagens, tripulantes e pilotos.
 - [pendente] Testar fallback determinístico quando IA/serviço estiver indisponível.
