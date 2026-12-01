@@ -13,6 +13,23 @@ test('reproduz exatamente a sequência para a mesma seed', () => {
   );
 });
 
+test('mantém vetor de compatibilidade xorshift128+ para a seed de referência', () => {
+  const random = new ProceduralRandom(SEED);
+  assert.deepEqual(
+    Array.from({ length: 8 }, () => random.nextUint64().toString(16).padStart(16, '0')),
+    [
+      '4b182deded661907',
+      '4b182e0a46eba587',
+      '1738ed21d98fb1ac',
+      'd54368ca3c0b083e',
+      '4f26ffe82abc47ca',
+      '928165d1d312c746',
+      '5743ea3b764df651',
+      'cb30e3f045ff2491',
+    ],
+  );
+});
+
 test('normaliza hexadecimal em maiúsculas e rejeita seeds inválidas', () => {
   assert.equal(new ProceduralRandom(SEED.toUpperCase()).seed, SEED);
   assert.throws(() => new ProceduralRandom('abc'), /32 caracteres/);
