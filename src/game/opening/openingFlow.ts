@@ -1,17 +1,18 @@
 /**
  * Fluxo determinístico da primeira chegada de Tomas ao planeta.
  *
- * Este módulo descreve apenas o contrato narrativo/jogável. Não executa
- * combate, scanner, transformação, save ou movimentação do GameEngine.
- * A integração com esses sistemas ocorre por adaptadores autorizados.
+ * O ciclo principal não depende de combate: observar e mapear um organismo
+ * são ações de exploração. O combate é uma atividade opcional após o contato.
+ * A integração com navegação, scanner, formas e save ocorre por adaptadores.
  */
 
 export type OpeningPhase =
   | 'awaiting_landing'
+  | 'awaiting_protocol'
+  | 'awaiting_ship_exit'
   | 'awaiting_first_contact'
-  | 'combat_ready'
-  | 'combat_in_progress'
   | 'mapping_ready'
+  | 'combat_in_progress'
   | 'form_unlock_ready'
   | 'exploration_ready'
   | 'exploration_started';
@@ -31,6 +32,8 @@ export interface OpeningProgress {
 
 export type OpeningEvent =
   | { type: 'ship_landed'; eventId: string; landingSiteId: string }
+  | { type: 'exploration_protocol_started'; eventId: string }
+  | { type: 'ship_exited'; eventId: string }
   | { type: 'organism_observed'; eventId: string; organismId: string }
   | { type: 'combat_started'; eventId: string; combatId: string }
   | { type: 'combat_won'; eventId: string; combatId: string }
@@ -78,31 +81,36 @@ export function applyOpeningEvent(
   }
 
   const next: OpeningProgress = { ...current, eventIds: [...current.eventIds, eventId] };
-  const id = (value: string, label: string): string | null => {
-    const normalized = cleanId(value);
-    return normalized || null;
-  };
+  const id = (value: string): string | null => cleanId(value) || null;
 
   switch (event.type) {
     case 'ship_landed': {
-      const landingSiteId = id(event.landingSiteId, 'local de pouso');
+      const landingSiteId = id(event.landingSiteId);
       if (current.phase !== 'awaiting_landing') return reject(current, 'A nave já registrou o pouso.');
       if (!landingSiteId) return reject(current, 'O local de pouso precisa de um ID.');
-      next.phase = 'awaiting_first_contact';
+      next.phase = 'awaiting_protocol';
       next.landingSiteId = landingSiteId;
       break;
     }
+    case 'exploration_protocol_started':
+      if (current.phase !== 'awaiting_protocol') return reject(current, 'O protocolo exige o pouso confirmado.');
+      next.phase = 'awaiting_ship_exit';
+      break;
+    case 'ship_exited':
+      if (current.phase !== 'awaiting_ship_exit') return reject(current, 'Tomas só pode sair após o protocolo da Cowila.');
+      next.phase = 'awaiting_first_contact';
+      break;
     case 'organism_observed': {
-      const organismId = id(event.organismId, 'organismo');
-      if (current.phase !== 'awaiting_first_contact') return reject(current, 'O primeiro contato exige um pouso registrado.');
+      const organismId = id(event.organismId);
+      if (current.phase !== 'awaiting_first_contact') return reject(current, 'O primeiro contato exige que Tomas saia da nave.');
       if (!organismId) return reject(current, 'O organismo precisa de um ID.');
-      next.phase = 'combat_ready';
+      next.phase = 'mapping_ready';
       next.nativeOrganismId = organismId;
       break;
     }
     case 'combat_started': {
-      const combatId = id(event.combatId, 'combate');
-      if (current.phase !== 'combat_ready') return reject(current, 'O combate só pode começar após observar o organismo.');
+      const combatId = id(event.combatId);
+      if (current.phase !== 'mapping_ready') return reject(current, 'O combate opcional exige um organismo observado.');
       if (!combatId) return reject(current, 'O combate precisa de um ID.');
       next.phase = 'combat_in_progress';
       next.combatId = combatId;
@@ -115,14 +123,12 @@ export function applyOpeningEvent(
         return reject(current, 'O resultado precisa corresponder ao combate em andamento.');
       }
       next.combatOutcome = event.type === 'combat_won' ? 'won' : 'lost';
-      next.phase = event.type === 'combat_won' ? 'mapping_ready' : 'combat_ready';
+      next.phase = 'mapping_ready';
       break;
     }
     case 'mapping_completed': {
-      const scanId = id(event.scanId, 'mapeamento');
-      if (current.phase !== 'mapping_ready' || current.combatOutcome !== 'won') {
-        return reject(current, 'O mapeamento só é liberado após a vitória no confronto.');
-      }
+      const scanId = id(event.scanId);
+      if (current.phase !== 'mapping_ready') return reject(current, 'O mapeamento exige o primeiro contato e a disponibilidade do scanner.');
       if (!scanId || event.organismId !== current.nativeOrganismId) {
         return reject(current, 'O mapeamento precisa identificar o organismo encontrado.');
       }
@@ -131,7 +137,7 @@ export function applyOpeningEvent(
       break;
     }
     case 'form_unlocked': {
-      const formId = id(event.formId, 'forma');
+      const formId = id(event.formId);
       if (current.phase !== 'form_unlock_ready' || !current.scanId) {
         return reject(current, 'A forma só pode ser desbloqueada após concluir o mapeamento.');
       }
@@ -140,16 +146,15 @@ export function applyOpeningEvent(
       next.unlockedFormId = formId;
       break;
     }
-    case 'exploration_started': {
+    case 'exploration_started':
       if (current.phase !== 'exploration_ready' || !current.unlockedFormId) {
-        return reject(current, 'A exploração começa após o desbloqueio da forma.');
+        return reject(current, 'A exploração livre começa após o desbloqueio da forma.');
       }
       if (event.landingSiteId !== current.landingSiteId) {
         return reject(current, 'A exploração inicial deve partir do local do pouso.');
       }
       next.phase = 'exploration_started';
       break;
-    }
   }
 
   return { accepted: true, duplicate: false, progress: next };
