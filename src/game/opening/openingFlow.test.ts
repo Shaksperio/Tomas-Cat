@@ -5,13 +5,26 @@ import { applyOpeningEvent, createOpeningProgress, type OpeningEvent } from './o
 const apply = (state: ReturnType<typeof createOpeningProgress>, event: OpeningEvent) =>
   applyOpeningEvent(state, event);
 
-test('a primeira missão exige pouso, contato, vitória, mapeamento e desbloqueio em ordem', () => {
+const reachFirstContact = () => {
   let state = createOpeningProgress();
   const events: OpeningEvent[] = [
     { type: 'ship_landed', eventId: 'e1', landingSiteId: 'landing-alpha' },
-    { type: 'organism_observed', eventId: 'e2', organismId: 'native-cat-01' },
-    { type: 'combat_started', eventId: 'e3', combatId: 'combat-01' },
-    { type: 'combat_won', eventId: 'e4', combatId: 'combat-01' },
+    { type: 'exploration_protocol_started', eventId: 'e2' },
+    { type: 'ship_exited', eventId: 'e3' },
+    { type: 'organism_observed', eventId: 'e4', organismId: 'native-cat-01' },
+  ];
+  for (const event of events) {
+    const result = apply(state, event);
+    assert.equal(result.accepted, true, result.reason);
+    state = result.progress;
+  }
+  return state;
+};
+
+test('ciclo principal completo: pouso, protocolo, saída, contato, mapeamento e forma sem combate obrigatório', () => {
+  let state = reachFirstContact();
+  assert.equal(state.phase, 'mapping_ready');
+  const events: OpeningEvent[] = [
     { type: 'mapping_completed', eventId: 'e5', scanId: 'scan-01', organismId: 'native-cat-01' },
     { type: 'form_unlocked', eventId: 'e6', formId: 'feline-adaptive' },
     { type: 'exploration_started', eventId: 'e7', landingSiteId: 'landing-alpha' },
@@ -27,36 +40,49 @@ test('a primeira missão exige pouso, contato, vitória, mapeamento e desbloquei
   assert.equal(state.preservesNativeIdentity, true);
 });
 
-test('não permite mapear nem desbloquear forma antes de vencer o combate', () => {
-  let state = createOpeningProgress();
-  state = apply(state, { type: 'ship_landed', eventId: '1', landingSiteId: 'site' }).progress;
-  state = apply(state, { type: 'organism_observed', eventId: '2', organismId: 'cat' }).progress;
-  const premature = apply(state, { type: 'mapping_completed', eventId: '3', scanId: 'scan', organismId: 'cat' });
-  assert.equal(premature.accepted, false);
-  const unlock = apply(state, { type: 'form_unlocked', eventId: '4', formId: 'cat-form' });
-  assert.equal(unlock.accepted, false);
-  assert.equal(state.phase, 'combat_ready');
+test('Cowila precisa iniciar o protocolo antes de Tomas sair da nave', () => {
+  const landed = apply(createOpeningProgress(), {
+    type: 'ship_landed', eventId: 'land', landingSiteId: 'site',
+  }).progress;
+  assert.equal(apply(landed, { type: 'ship_exited', eventId: 'exit' }).accepted, false);
+  const protocol = apply(landed, { type: 'exploration_protocol_started', eventId: 'protocol' });
+  assert.equal(protocol.accepted, true);
+  assert.equal(apply(protocol.progress, { type: 'ship_exited', eventId: 'exit' }).accepted, true);
 });
 
-test('derrota permite novo confronto, mas não libera mapeamento', () => {
+test('mapeamento prematuro e desbloqueio sem mapeamento são rejeitados', () => {
   let state = createOpeningProgress();
-  state = apply(state, { type: 'ship_landed', eventId: '1', landingSiteId: 'site' }).progress;
-  state = apply(state, { type: 'organism_observed', eventId: '2', organismId: 'cat' }).progress;
-  state = apply(state, { type: 'combat_started', eventId: '3', combatId: 'fight-1' }).progress;
-  const lost = apply(state, { type: 'combat_lost', eventId: '4', combatId: 'fight-1' });
+  const premature = apply(state, {
+    type: 'mapping_completed', eventId: 'scan-early', scanId: 'scan', organismId: 'cat',
+  });
+  assert.equal(premature.accepted, false);
+  state = reachFirstContact();
+  const unlock = apply(state, { type: 'form_unlocked', eventId: 'unlock-early', formId: 'cat-form' });
+  assert.equal(unlock.accepted, false);
+});
+
+test('combate é opcional; se iniciado, vitória ou derrota devolve o fluxo ao mapeamento', () => {
+  let state = reachFirstContact();
+  const started = apply(state, { type: 'combat_started', eventId: 'fight-start', combatId: 'fight-1' });
+  assert.equal(started.accepted, true);
+  const lost = apply(started.progress, { type: 'combat_lost', eventId: 'fight-end', combatId: 'fight-1' });
   assert.equal(lost.accepted, true);
-  assert.equal(lost.progress.phase, 'combat_ready');
+  assert.equal(lost.progress.phase, 'mapping_ready');
   assert.equal(lost.progress.combatOutcome, 'lost');
+  assert.equal(apply(lost.progress, {
+    type: 'mapping_completed', eventId: 'scan-after-loss', scanId: 'scan', organismId: 'native-cat-01',
+  }).accepted, true);
 });
 
 test('resultado de outro combate e mapeamento de outro organismo são rejeitados', () => {
-  let state = createOpeningProgress();
-  state = apply(state, { type: 'ship_landed', eventId: '1', landingSiteId: 'site' }).progress;
-  state = apply(state, { type: 'organism_observed', eventId: '2', organismId: 'cat' }).progress;
-  state = apply(state, { type: 'combat_started', eventId: '3', combatId: 'fight-1' }).progress;
-  assert.equal(apply(state, { type: 'combat_won', eventId: '4', combatId: 'other-fight' }).accepted, false);
-  state = apply(state, { type: 'combat_won', eventId: '5', combatId: 'fight-1' }).progress;
-  assert.equal(apply(state, { type: 'mapping_completed', eventId: '6', scanId: 'scan', organismId: 'other-cat' }).accepted, false);
+  const state = reachFirstContact();
+  const started = apply(state, { type: 'combat_started', eventId: 'fight-start', combatId: 'fight-1' });
+  assert.equal(apply(started.progress, { type: 'combat_won', eventId: 'bad-result', combatId: 'other-fight' }).accepted, false);
+  const won = apply(started.progress, { type: 'combat_won', eventId: 'good-result', combatId: 'fight-1' });
+  assert.equal(won.accepted, true);
+  assert.equal(apply(won.progress, {
+    type: 'mapping_completed', eventId: 'wrong-organism', scanId: 'scan', organismId: 'other-cat',
+  }).accepted, false);
 });
 
 test('eventos repetidos são idempotentes e IDs vazios não avançam o fluxo', () => {
