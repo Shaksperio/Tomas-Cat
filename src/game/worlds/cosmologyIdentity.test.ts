@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  type CosmicIdentity,
   createCosmicGenerationDescriptor,
   createCosmicIdentity,
 } from './cosmologyIdentity';
@@ -65,4 +66,32 @@ test('seed é reproduzível, tem 128 bits e muda com a versão do gerador', () =
   assert.equal(first.seed, repeated.seed);
   assert.notEqual(first.seed, upgraded.seed);
   assert.equal(first.identity.id, upgraded.identity.id);
+});
+
+
+test('rejeita identidades-pai forjadas ou internamente inconsistentes', () => {
+  const forgedId = {
+    kind: 'universe',
+    slot: 'u-001',
+    id: 'mundo-virtual:v1/universe/u-other',
+  } as CosmicIdentity;
+  const forgedParentId = {
+    kind: 'universe',
+    slot: 'u-001',
+    id: 'mundo-virtual:v1/universe/u-001',
+    parentId: 'mundo-virtual:v1/universe/u-other',
+  } as CosmicIdentity;
+
+  assert.throws(() => createCosmicIdentity('galaxy', 'g-001', forgedId), /parent/);
+  assert.throws(() => createCosmicIdentity('galaxy', 'g-001', forgedParentId), /parent/);
+});
+
+test('descritor de geração rejeita identidade forjada', () => {
+  const forged = {
+    kind: 'universe',
+    slot: 'u-001',
+    id: 'mundo-virtual:v1/universe/u-other',
+  } as CosmicIdentity;
+
+  assert.throws(() => createCosmicGenerationDescriptor(forged, '1.0.0'), /identity/);
 });
