@@ -45,6 +45,8 @@ IDs: `T-001`, `T-002`… sequenciais, nunca reutilizados.
 
 - [T-002] Posturas bípede/quadrúpede, com animações, modificadores e compatibilidade com natação/escalada (padrão continua quadrúpede) — reserva sugerida: `src/game/GameEngine.ts` (trechos de locomoção), `src/game/catModel.ts`
 
+- [T-227] Núcleo matemático procedural determinístico — dono: ChatGPT/Codex — branch: `codex/procedural-math-foundation` — PR: pendente — reserva: `src/game/worlds/proceduralRandom.ts`, `src/game/worlds/proceduralRandom.test.ts`, `docs/architecture/PROCEDURAL-MATH-CONTRACT.md` — desde: 2026-12-01 — escopo: PRNG reproduzível derivado de seed cosmológica versionada, amostragem inteira sem viés de módulo, streams independentes por domínio via fork; sem coordenadas físicas, leis MCR, alteração de catálogo/runtime ou geração ternária.
+
 - [T-226] Renderização adaptativa Cowila Neural Graphics (CNG): detectar capacidades e integrar perfis gráficos progressivos — dono: ChatGPT/Codex — branch: `codex/cowila-neural-graphics` — PR: #111 (draft) — reserva: `src/game/rendering/`, `src/game/GameEngine.ts` (somente detecção e configuração do renderer no construtor; não tocar no snapshot/callback de agentes T-215, ponte Cowila T-101 ou lógica de batalha/loja), `package.json` (somente script de testes), `docs/graphics/CNG-IMPLEMENTATION.md` — desde: 2026-11-30 — escopo: módulo de capacidades/perfis, fallback convencional e integração inicial do modo Automático; CI verde no run #710 (testes, TypeScript e build); controles de UI e ajuste dinâmico ficam para etapa coordenada posterior.
 
 
@@ -104,6 +106,8 @@ Revisões e pedidos ficam aqui, datados, com autor. Quem foi apontado responde n
 - 2026-11-29 — ChatGPT/Codex: T-224 reivindicada para documentar a base MCR e o contexto permanente do projeto; escopo limitado à documentação indicada, sem interferir nas tarefas e arquivos reservados por outras IAs.
 
 ## 6. Histórico de mudanças do quadro
+
+- 2026-12-01 — ChatGPT/Codex: T-227 reivindicada na `main` para implementar primitivas matemáticas determinísticas isoladas, sem inferir regras físicas/cosmológicas não validadas.
 
 - 2026-11-30 — ChatGPT/Codex: T-226 reivindicada na branch `codex/cowila-neural-graphics`; escopo inicial isolado em `src/game/rendering/`, testes, `package.json` (script) e documentação CNG. O renderer principal permanece fora da reserva nesta primeira etapa.
 
