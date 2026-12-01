@@ -12,7 +12,7 @@ Fornecer endereços lógicos estáveis para conteúdo procedural do Mundo Virtua
 
 `universe → galaxy → system → star → planet → moon`
 
-Cada filho é identificado pelo endereço do pai, pelo tipo e por um segmento local (`slot`). Os segmentos são ASCII minúsculos, limitados e validados, para evitar diferenças de normalização entre ambientes.
+Cada filho é identificado pelo endereço do pai, pelo tipo e por um segmento local (`slot`). Os segmentos são ASCII minúsculos, limitados e validados, para evitar diferenças de normalização entre ambientes. A implementação também valida a cadeia canônica completa do ID do pai e rejeita objetos de identidade forjados ou inconsistentes.
 
 ## Separação entre identidade e geração
 
@@ -20,6 +20,10 @@ Cada filho é identificado pelo endereço do pai, pelo tipo e por um segmento lo
 - **Versão do gerador:** identifica o contrato de geração usado para reconstruir o conteúdo.
 - **Seed:** hash FNV-1a de 128 bits sobre namespace, versão do gerador e ID. A mesma tripla produz a mesma seed. É um hash determinístico não criptográfico; não serve como segredo, assinatura ou prova de integridade.
 - Uma nova versão do gerador pode produzir outra seed sem alterar a identidade do objeto.
+
+## Relação com a cosmologia MCR
+
+Esta hierarquia é apenas um endereço técnico inicial para objetos exploráveis. Ela começa em `universe` e **ainda não modela** o multiverso, ciclos cósmicos, linhagem causal nem o evento específico de geração de três universos-filhos descrito no MCR Upgrade 3. Não interpretar `universe → galaxy` como definição completa da cosmologia. A representação desses conceitos depende da conferência das fontes primárias MCR e de um contrato próprio, sem criar três universos em operações normais de geração.
 
 ## Limites deliberados desta entrega
 
@@ -34,6 +38,6 @@ Cada filho é identificado pelo endereço do pai, pelo tipo e por um segmento lo
 
 1. Validar a semântica de IDs e seeds com a especificação cosmológica consolidada.
 2. Definir coordenadas e limites numéricos sem conflitar com a identidade estável.
-3. Acrescentar testes de propriedades e vetores de compatibilidade entre navegador e Node.
+3. Acrescentar testes de propriedades e vetores de compatibilidade entre navegador e Node (a validação de identidades forjadas já foi incluída nesta etapa).
 4. Definir migração e persistência antes de associar IDs aos saves dos jogadores.
 5. Integrar somente por tarefa e PR próprias, preservando o mundo legado.
