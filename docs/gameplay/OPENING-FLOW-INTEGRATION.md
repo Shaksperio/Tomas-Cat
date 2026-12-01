@@ -1,52 +1,41 @@
-# Contrato de integração — primeira chegada de Tomas
+# Integração — ciclo jogável da primeira chegada de Tomas
 
-Este documento define como o runtime deverá conversar com `src/game/opening/openingFlow.ts`.
-Ele não substitui os sistemas existentes nem simula seus resultados.
+O contrato em `src/game/opening/openingFlow.ts` define a ordem obrigatória da missão inicial. O fluxo principal não depende de vencer um combate.
 
-## Sequência e fonte de verdade
+## Sequência jogável
 
-| Evento do fluxo | Deve ser emitido por | Condição de emissão |
-|---|---|---|
-| `ship_landed` | sistema de início de missão / navegação | nave realmente posicionada no ponto de pouso inicial |
-| `organism_observed` | scanner/percepção do mundo | organismo nativo identificado por ID estável |
-| `combat_started` | controlador de batalha ATB | batalha real iniciada contra o mesmo organismo |
-| `combat_won` / `combat_lost` | resultado da batalha ATB | resultado final confirmado pelo controlador |
-| `mapping_completed` | scanner/arquivo biológico | leitura concluída para o mesmo organismo |
-| `form_unlocked` | sistema de progressão | forma validada e persistida no perfil do jogador |
-| `exploration_started` | navegação/início da exploração | personagem liberado no mesmo ponto de pouso |
+| Ordem | Evento | Fonte de verdade | Resultado esperado |
+|---|---|---|---|
+| 1 | `ship_landed` | navegação/spawn | nave e Tomas posicionados no local inicial |
+| 2 | `exploration_protocol_started` | Cowila da nave | diagnóstico ambiental e instruções de missão |
+| 3 | `ship_exited` | interação/porta da nave | Tomas controlável fora da nave |
+| 4 | `organism_observed` | percepção/scanner | organismo nativo identificado por ID estável |
+| 5 | `mapping_completed` | scanner/arquivo biológico | dados do organismo catalogados |
+| 6 | `form_unlocked` | progressão/save | forma adaptativa liberada de modo persistente |
+
+Depois do desbloqueio, `exploration_started` libera a exploração aberta a partir do local de pouso. Combate é opcional e nunca bloqueia a catalogação biológica.
 
 ## Regras de integração
 
-1. O fluxo não pode emitir vitória por conta própria. Só aceita confirmação do sistema ATB.
-2. Uma derrota permite nova tentativa, mas não libera o scanner de catalogação nem a forma.
-3. O ID do organismo precisa permanecer estável entre observação, combate e mapeamento.
-4. A forma desbloqueada representa uma adaptação biológica de Tomas; não transfere consciência, memórias, personalidade ou identidade do organismo.
-5. O animal nativo continua existindo no mundo, com estado próprio. Não deve ser removido ou substituído pela forma do jogador.
-6. A progressão deve ser persistida no mecanismo de save existente. A reidratação do save deverá reconstruir o estado sem repetir eventos já processados.
-7. Falha de save não deve anunciar desbloqueio ao jogador. A confirmação visual só ocorre após persistência bem-sucedida.
-8. O jogador pode pular a cinematografia, mas isso não deve pular os pré-requisitos jogáveis nem conceder a forma.
+1. O pouso só é confirmado quando a nave e o jogador estão realmente posicionados.
+2. Cowila só inicia o protocolo após o pouso; Tomas não sai antes da conclusão do protocolo.
+3. O primeiro contato exige que Tomas esteja fora da nave e o organismo tenha sido identificado.
+4. O scanner só conclui o mapeamento do mesmo organismo observado.
+5. A forma desbloqueada representa adaptação biológica de Tomas; não transfere consciência, memória, personalidade ou identidade do nativo.
+6. O organismo nativo permanece vivo no mundo com identidade e estado próprios.
+7. O desbloqueio só é anunciado após confirmação do save principal.
+8. A cinematografia pode ser pulada, mas nunca concede progresso nem substitui as ações jogáveis.
+9. Combate opcional usa apenas o resultado terminal confirmado pelo controlador ATB.
 
-## Snapshot de progresso adicionado nesta etapa
+## Estado técnico desta etapa
 
-`src/game/opening/openingProgressStore.ts` fornece serialização e restauração versionadas do fluxo:
+O módulo de fluxo e o codec versionado são contratos puros com testes. O codec ainda não grava no save principal e não movimenta personagem, nave, câmera, scanner ou modelos 3D. Para concluir o ciclo dentro do jogo, os adaptadores precisam ser conectados aos sistemas reais.
 
-- envelope com `schemaVersion` para permitir migrações futuras;
-- validação dos identificadores, IDs de eventos e fase declarada;
-- rejeição de JSON inválido, versões desconhecidas, eventos duplicados e estados incompatíveis;
-- preservação obrigatória da identidade do organismo nativo;
-- restauração sem repetir eventos idempotentes já processados.
+## Pontos de integração que exigem liberação dos responsáveis
 
-O módulo é um codec puro. **Ainda não grava no save principal nem altera Firebase/local storage.** O adaptador de persistência só poderá ser conectado depois da coordenação com o dono do sistema de save. O jogo não deve anunciar desbloqueios com base em um snapshot rejeitado.
-
-## Adaptadores a implementar quando os arquivos estiverem liberados
-
-- `LandingAdapter`: emite o pouso real e garante spawn no local correspondente.
-- `NativeOrganismAdapter`: associa o ID do organismo observado ao encontro.
-- `BattleOutcomeAdapter`: converte apenas o resultado terminal do ATB em vitória/derrota.
-- `BiologicalArchiveAdapter`: solicita e confirma o mapeamento após vitória.
-- `FormUnlockAdapter`: persiste a forma adaptativa e mantém o organismo nativo intacto.
-- `ExplorationStartAdapter`: inicia exploração no ponto de pouso.
-
-## Limites desta PR
-
-Os adaptadores não são implementados nesta etapa porque os pontos de integração no motor, batalha, HUD, scanner e save estão reservados por outros agentes. A camada aqui entregue é um contrato determinístico, com codec de snapshot e testes; não é uma integração funcional end-to-end.
+- Navegação/spawn e início de missão no motor.
+- Interação da porta e controle de Tomas fora da nave.
+- Diálogo/áudio e protocolo da Cowila.
+- Percepção do organismo e scanner.
+- Progressão da forma adaptativa e save principal.
+- HUD/objetivos e transições cinematográficas.
