@@ -1,5 +1,5 @@
 import { saveProgressScore } from './saves/saveSelection';
-import { readBrowserGraphicsCapabilities, resolveGraphicsProfile, type GraphicsProfile } from './rendering/cng';
+import { readBrowserGraphicsCapabilities, resolveGraphicsProfile, shouldEnableAntialiasing, type GraphicsProfile } from './rendering/cng';
 import * as THREE from 'three';
 import {
   BossCheckpointData,
@@ -332,7 +332,7 @@ export class GameEngine {
     this.graphicsProfile = resolveGraphicsProfile('auto', graphicsCapabilities);
 
     this.renderer = new THREE.WebGLRenderer({
-      antialias: this.graphicsProfile.antialias && window.devicePixelRatio <= 1.5,
+      antialias: shouldEnableAntialiasing(this.graphicsProfile, graphicsCapabilities, window.devicePixelRatio),
       powerPreference: 'high-performance',
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
