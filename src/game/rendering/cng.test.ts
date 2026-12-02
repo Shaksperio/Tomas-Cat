@@ -4,6 +4,7 @@ import {
   classifyGraphicsTier,
   isSoftwareGraphicsRenderer,
   resolveGraphicsProfile,
+  shouldEnableAntialiasing,
   type GraphicsCapabilities,
 } from './cng';
 
@@ -62,4 +63,15 @@ test('software renderer detection recognizes common browser fallback renderers',
   assert.equal(isSoftwareGraphicsRenderer('Google SwiftShader'), true);
   assert.equal(isSoftwareGraphicsRenderer('llvmpipe (LLVM 18.1)'), true);
   assert.equal(isSoftwareGraphicsRenderer('Adreno (TM) 740'), false);
+});
+
+test('antialiasing follows tier, WebGL2 multisample support, and DPR safety cap', () => {
+  const enhanced = resolveGraphicsProfile('auto', capable);
+  assert.equal(shouldEnableAntialiasing(enhanced, capable, 1), true);
+  assert.equal(shouldEnableAntialiasing(enhanced, { ...capable, maxSamples: 0 }, 1), false);
+  assert.equal(shouldEnableAntialiasing(enhanced, { ...capable, webgl2: false }, 1), false);
+  assert.equal(shouldEnableAntialiasing(enhanced, capable, 2), false);
+
+  const balanced = resolveGraphicsProfile('balanced', { ...capable, hardwareConcurrency: 4 });
+  assert.equal(shouldEnableAntialiasing(balanced, capable, 1), false);
 });
