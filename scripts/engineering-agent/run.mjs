@@ -126,7 +126,8 @@ const body = [
   "- Gerada por IA com escopo limitado a código de jogo e documentação.",
   "- Esta PR não recebe permissão de merge ou deploy.",
   "- CI obrigatório deve validar o SHA exato antes de qualquer integração.",
-  "- Mudanças comuns só podem ser integradas após CI/checks verdes e proteções satisfeitas, sem revisão humana rotineira.",\n  "- Mudanças sensíveis permanecem bloqueadas para autorização humana específica.",
+  "- Mudanças comuns só podem ser integradas após CI/checks verdes e proteções satisfeitas, sem revisão humana rotineira.",
+  "- Mudanças sensíveis permanecem bloqueadas para autorização humana específica.",
 ].join("\n");
 execFileSync("gh", ["pr", "create", "--base", baseBranch, "--head", slug, "--title", result.title, "--body", body, "--label", "agent-pr"], { stdio: "inherit" });
 console.log(`PR criada com ${changed.length} arquivo(s): ${changed.join(", ")}`);
