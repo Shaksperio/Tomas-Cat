@@ -35,16 +35,15 @@ Abrir uma PR, receber um comentário positivo, iniciar CI ou obter apenas parte 
 
 A integração automática só é elegível quando a PR satisfaz todos os controles do repositório. O rótulo `agent-pr` é apenas metadado, nunca autorização.
 
-### Revisão humana específica obrigatória antes da integração
+### Fora do escopo de autonomia automática
 
 - Autenticação, identidade, contas, regras de acesso e permissões.
 - Segredos, tokens, variáveis protegidas e credenciais.
 - Dados persistentes, migrações, exclusão de saves e alterações irreversíveis.
 - Dependências, workflows, scripts de integração, branch protection, permissões GitHub e infraestrutura.
-- Pagamentos, privacidade, exportação de dados e alterações de governança.
-- Qualquer mudança que as regras do repositório exijam revisão humana para aprovar.
+- Pagamentos, privacidade, exportação de dados e mudanças nas próprias regras de governança.
 
-Essas categorias podem ser diagnosticadas e propostas por PR, mas o integrador automático deve bloquear a integração até a revisão/aprovação humana específica exigida.
+O agente não deve abrir PRs rotineiras para esses caminhos esperando aprovação manual. Deve bloquear a execução, registrar o impedimento e continuar para outra tarefa segura. Alterações nesses domínios exigem uma autorização específica do autor para ampliar o escopo automatizado; essa autorização não equivale a revisão manual de cada PR.
 
 ## Requisitos de segurança do integrador
 
@@ -53,7 +52,7 @@ Essas categorias podem ser diagnosticadas e propostas por PR, mas o integrador a
 - Exigir allowlist explícita de autores/agentes; fork, autor desconhecido ou branch inesperada falha fechada.
 - Confirmar que a PR está aberta, não é draft, tem base permitida e que o SHA atual é exatamente o SHA validado.
 - Exigir todos os checks obrigatórios em `success`; falha, cancelamento, skip não autorizado, ausência, execução incompleta ou pendência bloqueiam.
-- Exigir todas as aprovações e conversas resolvidas quando as regras do GitHub/repositório assim determinarem.
+- Não exigir aprovação humana por PR para o fluxo normal de conteúdo e código dentro do escopo permitido. Se uma regra de branch protection exigir review humano, o integrador deve detectar o bloqueio e parar; a configuração deve ser ajustada pelo administrador antes de ativar a publicação sem revisão manual. Nunca simular ou falsificar aprovação.
 - Verificar caminhos de origem e destino, renomeações, exclusões, volume, concorrência, limites diários e arquivos reservados.
 - Consultar a elegibilidade de merge do próprio GitHub imediatamente antes da integração; usar auto-merge nativo ou operação condicionada ao SHA esperado. Nunca desativar proteção de branch, dispensar review ou contornar regras.
 - Não habilitar auto-merge em repositório/branch sem proteção suficiente e checks obrigatórios configurados. Nessa situação, bloquear e solicitar configuração/revisão humana.
@@ -76,7 +75,7 @@ Essas categorias podem ser diagnosticadas e propostas por PR, mas o integrador a
 - Quando a entrada manual está vazia (ou a execução é agendada), o agente consulta `AGENTS.md` e `docs/TASK-BOARD.md`, escolhe a próxima etapa pendente na ordem do roteiro e trabalha em uma única unidade por ciclo.
 - Se existir PR de agente aberta, o ciclo aguarda para evitar duplicação; depois que a PR for integrada/fechada, o próximo agendamento pode selecionar a etapa seguinte.
 - A execução autônoma não concede aprovação automática. PR aberta permanece em andamento.
-- Após checks verdes e cumprimento integral das proteções e aprovações aplicáveis, a integração e o deploy automáticos ficam autorizados. Nenhuma regra do GitHub pode ser ignorada.
+- Após checks verdes e cumprimento integral das proteções automáticas aplicáveis, a integração e o deploy automáticos ficam autorizados, sem revisão humana rotineira de PR. Nenhuma regra do GitHub pode ser ignorada.
 - A conclusão só é registrada com evidência de PR integrada, checks aprovados e, quando aplicável, deploy e health check concluídos.
 
 ## Estado real verificado em 2026-12-02
@@ -87,4 +86,4 @@ Essas categorias podem ser diagnosticadas e propostas por PR, mas o integrador a
 - O executor requer `GEMINI_API_KEY` e `AGENT_PR_TOKEN`. A configuração e os valores desses secrets não são visíveis para esta auditoria e não foram comprovados. O token deve ter somente as permissões mínimas necessárias neste repositório e não pode ser exposto ao Pages.
 - A proteção de caminhos do executor rejeita symlinks, duplicatas, exclusões, arquivos ocultos e caminhos fora do escopo.
 - O SHA atual conhecido desta PR (#70) é `7730072b38c5c75d0cab8fe0a78881ea46b4470d`; na consulta de 2026-12-02 não havia check-runs nem status concluído para esse SHA. A PR continua aberta.
-- **Ainda não existe integrador automático validado, auto-merge condicionado, health check pós-deploy nem recuperação automática verificada.** A implementação desses mecanismos é uma etapa pendente; esta política define o comportamento desejado, não afirma que ele já esteja operacional.
+- **Ainda não existe integrador automático validado, auto-merge condicionado, health check pós-deploy nem recuperação automática verificada.** A implementação desses mecanismos é uma etapa pendente; esta política define o comportamento desejado, não afirma que ele já esteja operacional. O metadado do repositório consultado indica `allow_auto_merge=false`; essa configuração precisa ser habilitada pelo administrador antes de usar auto-merge nativo do GitHub.
