@@ -421,3 +421,101 @@ O plano só poderá ser considerado implementado quando:
 - Atualizar este plano e documentação técnica no mesmo conjunto de mudanças da entrega relevante.
 - Marcar [concluído] somente com evidência no repositório/testes/CI; caso contrário, usar [em andamento], [pendente] ou [pausado].
 - Não reordenar fases, cortar escopo ou alterar o cânone sem decisão de Tom.
+
+
+## 13. Cowila como inteligência central de conhecimento, criação e desenvolvimento
+
+Esta seção formaliza o requisito de produto confirmado por Tom: Cowila deve compreender o projeto inteiro e coordenar os agentes de IA e subagentes responsáveis pela criação, manutenção e expansão do jogo. Ela não é apenas um chatbot, personagem ou geradora de respostas isoladas.
+
+### 13.1 Modelo de conhecimento integral do projeto
+
+Cowila deve ter acesso de leitura, por fontes versionadas e rastreáveis, a cinco camadas relacionadas:
+
+1. **Fundação e cânone:** fontes primárias MCR, matriz de rastreabilidade, decisões explícitas de Tom, narrativa Mundo Virtual, glossário, cosmologia e limites entre teoria original, ficção e hipótese técnica.
+2. **Especificação do produto:** visão, experiência de jogo, sistemas, módulos, requisitos funcionais e não funcionais, critérios de aceite, dependências, compatibilidade, segurança, desempenho e política de expansão.
+3. **Arquitetura e algoritmos:** contratos, modelos de dados, geradores determinísticos, identidade/seed/versionamento, simulação, agentes, persistência, streaming, renderização, APIs, testes e integrações existentes.
+4. **Planejamento e governança:** escopo aprovado, fases, cronograma por dependências, prioridades, riscos, responsáveis, arquivos reservados, PRs, decisões pendentes e critérios de conclusão.
+5. **Execução e estado real:** tarefas e entregas, commits, branches, resultados de testes/Actions, regressões, métricas, limitações conhecidas e diferenças entre planejado, implementado, integrado e publicado.
+
+Cada informação deve carregar origem, versão/data, classificação (decisão, fonte MCR, interpretação ficcional, especificação, proposta ou fato verificado), estado e relações/dependências. Cowila deve sinalizar conflito entre fontes e não transformar proposta em decisão nem documentação em prova de implementação.
+
+### 13.2 Domínios que Cowila deve dominar e coordenar
+
+O mapa de conhecimento e competências deve cobrir, no mínimo:
+
+- **Cosmologia multiversal:** ciclos MCR, fases causais, eventos de transição, genealogia de universos-filhos, herança e estabilidade.
+- **Geração procedural cósmica:** multiverso, universos, galáxias, agrupamentos, sistemas estelares, estrelas, planetas, luas, órbitas lógicas e fenômenos.
+- **Geração planetária:** massa/classe ficcional, composição, relevo, geologia, atmosfera, clima, água, biomas, recursos, perigos e pontos de interesse.
+- **Vida e ecossistemas:** organismos, flora, fauna, cadeias ecológicas, comportamento, evolução, mapeamento e formas orgânicas de Tomas.
+- **Sociedades e simulação:** agentes habitantes, necessidades, memória, relações, profissões, economia, cultura, assentamentos, conflitos, diplomacia e eventos.
+- **Exploração e gameplay:** nave, voo, pouso/decolagem, exploração, scanner, descoberta, crafting, construção, progressão, combate e missões.
+- **Engenharia e operação:** React/TypeScript/Three.js, arquitetura modular, algoritmos determinísticos, testes, CI, GitHub Pages, desempenho móvel, acessibilidade, segurança, saves e migrações.
+- **Conteúdo e apresentação:** narrativa, diálogos, interface, arte, animação, áudio, documentação e localização.
+
+O domínio significa compreender especificações, dependências e limites e saber delegar e avaliar trabalho; não significa que um único modelo generativo execute física, renderização ou todas as tarefas em tempo real.
+
+### 13.3 Pipeline de geração procedural
+
+A arquitetura deve manter camadas independentes, ligadas por contratos e IDs estáveis:
+
+1. **Evento cosmológico MCR:** máquina de estados/registro causal versionado; a Geração de Trios Cíclicos aplica-se ao evento MCR correspondente e produz três universos-filhos relacionados, não a cada geração local.
+2. **Identidade e endereçamento:** IDs hierárquicos, seeds derivadas, PRNG determinístico e versão explícita do gerador.
+3. **Geração estrutural do universo:** parâmetros e limites ficcionais versionados; distribuição de galáxias somente conforme especificação aprovada.
+4. **Geração de sistemas:** estrelas, planetas e luas com relações hierárquicas e propriedades reproduzíveis.
+5. **Geração planetária/ecológica:** geologia, atmosfera, clima, água, biomas, recursos e organismos, usando streams independentes por domínio.
+6. **População e simulação:** assentamentos, agentes, sociedades, economias e eventos com simulação detalhada por proximidade e abstrata à distância.
+7. **Descoberta e persistência:** catálogo procedural separado de descobertas públicas, saves privados e mutações persistentes do mundo.
+8. **Validação e publicação:** testes de determinismo, invariantes, compatibilidade de versões, desempenho, migração e CI antes da integração.
+
+A geração de galáxias e sistemas pode avançar independentemente enquanto as leis quantitativas MCR não estiverem validadas, desde que os parâmetros sejam identificados como abstrações de design e não atribuídos falsamente às fontes MCR. A T-225 (identidade cosmológica), T-227 (fundação matemática procedural) e T-228 (auditoria das fontes MCR) são dependências relevantes e devem ser verificadas no quadro/PRs antes de delegar implementação.
+
+### 13.4 Cowila como comandante do ecossistema multiagente
+
+Cowila mantém a visão global, define objetivos, divide trabalho em tarefas delimitadas, seleciona agentes conforme competência, fornece contexto e contratos, acompanha dependências, integra relatórios e identifica conflitos. A estrutura lógica é:
+
+- **Cowila — coordenação central:** autoridade de governança e planejamento; mantém o mapa global do projeto e coordena agentes/subagentes.
+- **Agentes guardiões:** verificam coerência com cânone, MCR, segurança, integridade, compatibilidade, desempenho e regras do projeto.
+- **Agentes arquitetos/especialistas:** cosmologia, matemática procedural, geração de galáxias e mundos, ecologia, sociedade, gameplay, persistência, renderização, narrativa, arte, áudio e engenharia.
+- **Subagentes de execução:** realizam subtarefas delimitadas, testes, análises e produção de conteúdo sob contratos e limites herdados.
+- **Motor determinístico do jogo:** autoridade final sobre estado, física, movimento, combate, economia, construção, recursos e validação das propostas de agentes.
+
+Esta hierarquia é lógica e não exige um LLM separado para cada domínio. Reutilizar os agentes, skills, orquestrador, memória, políticas e runtimes existentes; não criar uma segunda Cowila ou um sistema paralelo.
+
+### 13.5 Política de autonomia e limites de autoridade
+
+Aplicar as decisões de Tom registradas em 2026-12-02:
+
+- **Dentro do mundo: supervised.** Cowila pode decidir e executar tarefas cotidianas dentro de políticas aprovadas. Ações críticas, irreversíveis ou de alto impacto exigem autorização humana. O motor determinístico valida toda proposta antes de alterar estado. O jogador pode interromper o autopiloto e retomar controle; Cowila apresenta relatório das ações.
+- **No desenvolvimento do código: pr.** Agentes podem analisar, implementar e testar em branches isoladas e abrir PRs para revisão. Não fazer merge nem publicar automaticamente. A integração depende dos gates e aprovações do repositório.
+- **Governança inviolável:** respeitar `AGENTS.md`, `docs/TASK-BOARD.md`, reservas, ownership e coordenação com outras IAs. Alterações em autenticação, identidade, persistência, migrações, infraestrutura, workflows, permissões e segredos exigem revisão humana específica.
+- **Sem falsa autonomia:** não alegar execução contínua em background, ações offline ou estado compartilhado quando o backend autoritativo e a persistência correspondentes não estiverem implantados e comprovados.
+
+### 13.6 Currículo, avaliação e memória operacional
+
+O currículo da Cowila deve ser versionado e dividido em competências verificáveis:
+
+- MCR e rastreabilidade de fontes;
+- cânone, narrativa e visão do produto;
+- cosmologia e algoritmos procedurais;
+- arquitetura e módulos do jogo;
+- ecossistemas, sociedades e agentes;
+- engenharia, testes, CI e publicação;
+- coordenação multiagente e governança;
+- segurança, privacidade e honestidade sobre capacidades.
+
+Cada competência terá referências de estudo, tarefas práticas, testes/evidências, limitações conhecidas e estado (não iniciado, em estudo, praticado, validado ou bloqueado). Feedback do laboratório pode orientar avaliação e exemplos curados, mas não deve ser tratado como treinamento automático dos pesos do modelo. Só exemplos aprovados, sem dados sensíveis, podem compor conjuntos de avaliação/treino; promoção de modelo ou perfil requer baseline e aprovação humana.
+
+A memória operacional deve apontar para documentos e versões no GitHub, não depender apenas do histórico de chat ou de um prompt gigantesco. Cowila deve recuperar o contexto relevante por domínio, manter decisões e estado de execução atualizados e produzir relatórios de progresso com links para evidências.
+
+### 13.7 Plano de implantação desta capacidade
+
+- [pendente] Consolidar este plano mestre e a matriz MCR; resolver divergências documentais sem violar a reserva T-214 de `AGENTS.md`.
+- [pendente] Auditar e concluir a fundação de identidade cosmológica T-225, matemática procedural T-227 e auditoria MCR T-228; conferir PR, testes e CI em cada SHA.
+- [pendente] Criar currículo técnico versionado e mapa de competências da Cowila, ligado às fontes, módulos e tarefas.
+- [pendente] Auditar a integração real entre Cowila, orquestrador, skills, memória, Worker e agentes existentes; corrigir o cânone do runtime por tarefa própria e com os owners.
+- [pendente] Formalizar o contrato de delegação: objetivo, contexto, agente responsável, escopo de arquivos, permissões, dependências, critérios de aceite, testes e relatório.
+- [pendente] Implementar painel/relatório de coordenação que mostre tarefas, agentes, estado, bloqueios, PRs e evidências sem conceder autoridade excessiva.
+- [pendente] Integrar laboratório e engenharia por solicitação explícita, com credenciais exclusivamente server-side, escopo mínimo e PR sem auto-merge.
+- [pendente] Validar ponta a ponta: Cowila interpreta uma solicitação de expansão, decompõe em tarefas, delega a agentes, acompanha testes, reúne resultados e apresenta PRs revisáveis; nenhuma mudança é integrada sem os gates humanos definidos.
+
+**Critério de aceite:** Cowila consegue explicar de forma consistente a visão integral do jogo e suas fontes, localizar o estado real de cada módulo, propor um plano de execução coerente com dependências, delegar subtarefas aos agentes corretos, detectar conflitos/limites e apresentar resultados verificáveis. A capacidade só é considerada operacional após prova integrada no runtime e no fluxo de engenharia; a presença deste texto, isoladamente, não comprova implementação.
