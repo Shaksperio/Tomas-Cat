@@ -2,7 +2,7 @@
 
 > **Toda IA (Claude, ChatGPT/Codex, Grok ou outra) lê este arquivo antes de começar qualquer trabalho e atualiza no mesmo commit em que reivindica, entrega ou abandona uma tarefa.** Ele existe para que duas IAs nunca façam a mesma coisa nem mexam no trabalho uma da outra.
 >
-> Última revisão: 2026-11-30 (ChatGPT/Codex: T-222 retomada para persistência validada da abertura; T-224 segue em revisão na PR #109).
+> Última revisão: 2026-12-02 (ChatGPT/Codex: T-229 reivindicada para currículo integral da Cowila; T-224 segue em revisão na PR #109).
 
 ## 1. Regras
 
@@ -41,6 +41,8 @@ IDs: `T-001`, `T-002`… sequenciais, nunca reutilizados.
 
 
 ## 3. Em andamento (reservadas)
+
+- [T-229] Currículo integral e mapa de competências da Cowila — dono: ChatGPT/Codex — branch: `codex/cowila-project-curriculum` — PR: pendente — reserva: `docs/architecture/COWILA-PROJECT-CURRICULUM.md` — desde: 2026-12-02 — escopo: currículo versionado para compreensão integral do projeto, MCR, cosmologia procedural, módulos, agentes/subagentes, cronograma, governança e execução; apenas documentação nesta etapa, sem editar Worker/runtime/AGENTS.md ou arquivos reservados.
 
 - [T-226] Renderização adaptativa Cowila Neural Graphics (CNG): detectar capacidades e integrar perfis gráficos progressivos — dono: ChatGPT/Codex — branch: `codex/cowila-neural-graphics` — PR: #111 (draft) — reserva: `src/game/rendering/`, `src/game/GameEngine.ts` (somente detecção e configuração do renderer no construtor; não tocar no snapshot/callback de agentes T-215, ponte Cowila T-101 ou lógica de batalha/loja), `package.json` (somente script de testes), `docs/graphics/CNG-IMPLEMENTATION.md` — desde: 2026-11-30 — escopo: módulo de capacidades/perfis, fallback convencional e integração inicial do modo Automático; controles de UI e benchmark em dispositivos reais pendentes.
 - [T-224] Consolidar plano de cosmologia MCR, Cowila/Axioma Alfa, multiverso procedural e instruções permanentes de contexto para IAs — dono: ChatGPT/Codex — branch: `codex/mcr-cosmology-master-plan` — PR: #109 (aberta; CI: build verde, deploy e health check ignorados na PR) — reserva: `docs/architecture/MCR-COSMOLOGY-MASTER-PLAN.md`, `docs/architecture/MCR-TRACEABILITY-MATRIX.md`, `docs/TASK-BOARD.md` — desde: 2026-11-29 — escopo: documentação e coordenação apenas; não alterar código do jogo, `AGENTS.md` (reservado por T-214), `workers/`, sistemas existentes de Cowila/agentes, nem branches/PRs de outras IAs. Registrar links dos documentos-fonte MCR e instruções de leitura obrigatória.
