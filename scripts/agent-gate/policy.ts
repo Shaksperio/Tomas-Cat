@@ -47,17 +47,37 @@ export interface GateConfig {
 export const DEFAULT_GATE_CONFIG: GateConfig = {
   label: 'agent-pr',
   agentAuthors: [],
-  branchPattern: /^(claude|codex|grok|agent)\\/[a-z0-9][a-z0-9._/-]{2,80}$/,
+  branchPattern: /^(claude|codex|grok|agent)\/[a-z0-9][a-z0-9._/-]{2,80}$/,
   maxOpenAgentPrs: 2,
   requireIndependentApproval: false,
   baseRef: 'main',
   allowedPrefixes: ['src/game/', 'docs/'],
   deniedPatterns: [
-    /^\\.github\\//, /^scripts\\//, /^workers\\//, /^firestore\\.rules$/, /^firebase\\.json$/,
-    /^package(-lock)?\\.json$/, /^bun\\.lock$/, /^vite\\.config\\./, /^\\.env/,
-    /(^|\\/)tsconfig[^/]*\\.json$/, /\\.config\\.[cm]?[jt]s$/, /^(SECURITY|CODEOWNERS)/i, /^\\.gitignore$/,
-    /^src\\/firebase\\//, /^src\\/game\\/saves?\\//,
-    /^AGENTS\\.md$/i, /^docs\\/(?:architecture(?:\\/|$)|TASK-BOARD\\.md$)/i,
+    /^\.github\//, /^scripts\//, /^workers\//, /^firestore\.rules$/, /^firebase\.json$/,
+    /^package(-lock)?\.json$/, /^bun\.lock$/, /^vite\.config\./, /^\.env/,
+    /(^|\/)tsconfig[^/]*\.json$/, /\.config\.[cm]?[jt]s$/, /^(SECURITY|CODEOWNERS)/i, /^\.gitignore$/,
+    /^src\/firebase\//, /^src\/game\/saves?\//,
+    /^AGENTS\.md$/i, /^docs\/(?:architecture(?:\/|$)|TASK-BOARD\.md$)/i,
+    /^\.github\//, /^scripts\//, /^workers\//, /^firestore\.rules$/, /^firebase\.json$/,
+    /^package(-lock)?\.json$/, /^bun\.lock$/, /^vite\.config\./, /^\.env/,
+    /(^|\/)tsconfig[^/]*\.json$/, /\.config\.[cm]?[jt]s$/, /^(SECURITY|CODEOWNERS)/i, /^\.gitignore$/,
+    /^src\/firebase\//, /^src\/game\/saves?\//,
+    /^AGENTS\.md$/i, /^docs\/(?:architecture(?:\/|$)|TASK-BOARD\.md$)/i,
+    /^\.github\//, /^scripts\//, /^workers\//, /^firestore\.rules$/, /^firebase\.json$/,
+    /^package(-lock)?\.json$/, /^bun\.lock$/, /^vite\.config\./, /^\.env/,
+    /(^|\/)tsconfig[^/]*\.json$/, /\.config\.[cm]?[jt]s$/, /^(SECURITY|CODEOWNERS)/i, /^\.gitignore$/,
+    /^src\/firebase\//, /^src\/game\/saves?\//,
+    /^AGENTS\.md$/i, /^docs\/(?:architecture(?:\/|$)|TASK-BOARD\.md$)/i,
+    /^\.github\//, /^scripts\//, /^workers\//, /^firestore\.rules$/, /^firebase\.json$/,
+    /^package(-lock)?\.json$/, /^bun\.lock$/, /^vite\.config\./, /^\.env/,
+    /(^|\/)tsconfig[^/]*\.json$/, /\.config\.[cm]?[jt]s$/, /^(SECURITY|CODEOWNERS)/i, /^\.gitignore$/,
+    /^src\/firebase\//, /^src\/game\/saves?\//,
+    /^AGENTS\.md$/i, /^docs\/(?:architecture(?:\/|$)|TASK-BOARD\.md$)/i,
+    /^\.github\//, /^scripts\//, /^workers\//, /^firestore\.rules$/, /^firebase\.json$/,
+    /^package(-lock)?\.json$/, /^bun\.lock$/, /^vite\.config\./, /^\.env/,
+    /(^|\/)tsconfig[^/]*\.json$/, /\.config\.[cm]?[jt]s$/, /^(SECURITY|CODEOWNERS)/i, /^\.gitignore$/,
+    /^src\/firebase\//, /^src\/game\/saves?\//,
+    /^AGENTS\.md$/i, /^docs\/(?:architecture(?:\/|$)|TASK-BOARD\.md$)/i,
     /secret|credential|token/i,
   ],
   maxFiles: 25,
@@ -70,7 +90,7 @@ export const DEFAULT_GATE_CONFIG: GateConfig = {
 export interface GateDecision { allow: boolean; reasons: string[]; }
 
 export function isSafePath(path: string): boolean {
-  if (!path || path.startsWith('/') || path.includes('\\') || path.includes('%') || path.includes('\\0')) return false;
+  if (!path || path.startsWith('/') || path.includes('\\') || path.includes('%') || path.includes('\0')) return false;
   return path.split('/').every((segment) => segment !== '' && segment !== '..' && segment !== '.' && !segment.startsWith('.'));
 }
 
