@@ -25,7 +25,7 @@ test('sem rótulo, base errada ou rascunho: não libera', () => {
 
 test('áreas sensíveis sempre exigem humano', () => {
   for (const filename of ['.github/workflows/deploy-pages.yml', 'firestore.rules', 'workers/cowila-auth/src/index.ts', 'package.json',
-    'src/firebase/client.ts', 'src/game/saves/saveSelection.ts', 'scripts/agent-gate/policy.ts', '.env.example', 'src/game/auth-token.ts']) {
+    'src/firebase/client.ts', 'src/game/saves/saveSelection.ts', 'scripts/agent-gate/policy.ts', '.env.example', 'src/game/auth-token.ts', 'AGENTS.md', 'docs/architecture/HUMAN-GATE.md', 'docs/architecture/AUTONOMOUS-ENGINEERING-AND-RELEASES.md']) {
     assert.match(reasonsFor({ files: [{ filename, additions: 1, deletions: 0 }] }), /sensível/, filename);
   }
 });
