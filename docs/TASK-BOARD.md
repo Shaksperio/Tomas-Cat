@@ -25,6 +25,9 @@ IDs: `T-001`, `T-002`… sequenciais, nunca reutilizados.
 
 ## 2. Tarefas livres (podem ser reivindicadas)
 
+- [T-231] Project Knowledge Plane da Cowila — dono: ChatGPT/Codex — branch: codex/cowila-project-knowledge-plane — PR: em preparação — reserva: docs/architecture/COWILA-PROJECT-KNOWLEDGE-PLANE.md — desde: 2026-12-02 — escopo: contrato documental de proveniência, classificação, ingestão, recuperação contextual e estado GitHub; sem indexador/runtime/Worker nesta etapa.
+
+
 > Antes de reivindicar, confirme no código se a tarefa já não foi feita (seção 4 do `AGENTS.md`, `git log`, PRs abertas).
 
 - [T-002] Posturas bípede/quadrúpede, com animações, modificadores e compatibilidade com natação/escalada (padrão continua quadrúpede) — reserva sugerida: `src/game/GameEngine.ts` (trechos de locomoção), `src/game/catModel.ts`
