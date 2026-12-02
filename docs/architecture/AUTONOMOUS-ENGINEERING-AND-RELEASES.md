@@ -45,7 +45,8 @@ Essas categorias podem receber PR e diagnóstico, mas exigem revisão humana esp
 - Verificar estado de merge imediatamente antes da operação e usar proteção contra corrida por SHA.
 - Registrar decisão, autor, SHA, arquivos, checks, política, merge SHA e deploy.
 - Não permitir que o agente altere o próprio integrador, allowlists, permissões ou políticas.
-- Permanecer desabilitado por padrão até existir revisão humana da implementação e configuração.
+- Para este projeto, merge automático permanece proibido pela decisão do autor de 2026-12-02. O Agent Gate é somente leitura e não deve receber permissão de escrita.
+- Qualquer mudança futura nesta política exige nova decisão explícita do autor; não basta alterar este documento.
 
 ## Recuperação
 
@@ -55,11 +56,17 @@ Essas categorias podem receber PR e diagnóstico, mas exigem revisão humana esp
 - Reversão deve ocorrer por novo commit controlado, sem apagar histórico.
 - Mudanças de schema/dados precisam de estratégia compatível e reversível.
 
+## Decisão operacional atualizada em 2026-12-02
+
+- Alterações de código operam exclusivamente no modo `pr`: branch isolada, testes e PR; sem merge ou deploy automáticos.
+- O agente só inicia mediante solicitação explícita, delimitada e não vazia via `workflow_dispatch`.
+- Tarefas vazias, ambíguas ou incompatíveis com as políticas devem falhar fechadas ou resultar em nenhuma alteração.
+
 ## Estado real em 2026-11-19
 
 - O Agent Gate em `.github/workflows/agent-gate.yml` e `scripts/agent-gate/` é somente leitura; ele avalia elegibilidade e não faz merge.
 - O executor generativo em `scripts/engineering-agent/run.mjs` é proponente: consulta Gemini, limita os arquivos, cria branch e PR.
-- O workflow do executor roda manualmente ou a cada 12 horas. Requer os secrets `GEMINI_API_KEY` e `AGENT_PR_TOKEN`. O segundo deve ser um fine-grained PAT ou GitHub App token com acesso somente a este repositório e permissões Contents: read/write, Pull requests: read/write e Issues: read/write (para garantir o rótulo `agent-pr`). Ele é usado no checkout/push e no GitHub CLI para que PRs criadas pelo agente acionem os workflows de CI; o `GITHUB_TOKEN` padrão não deve ser usado para esse fluxo porque eventos originados por ele não disparam novos workflows.
+- O workflow do executor deve rodar somente por `workflow_dispatch`, com campo `task` obrigatório e não vazio. Não há execução agendada nem seleção autônoma de tarefas. Requer os secrets `GEMINI_API_KEY` e `AGENT_PR_TOKEN`. O segundo deve ser um fine-grained PAT ou GitHub App token com acesso somente a este repositório e permissões Contents: read/write, Pull requests: read/write e Issues: read/write (para garantir o rótulo `agent-pr`). Ele é usado no checkout/push e no GitHub CLI para que PRs criadas pelo agente acionem os workflows de CI; o `GITHUB_TOKEN` padrão não deve ser usado para esse fluxo porque eventos originados por ele não disparam novos workflows.
 - O executor não faz merge, não publica diretamente e não comprova que o secret esteja configurado.
 - A proteção de caminhos inclui rejeição de symlinks, duplicatas, exclusões, arquivos ocultos e caminhos fora do escopo.
 - O rótulo `agent-pr` é apenas metadado de classificação; não é autorização.
