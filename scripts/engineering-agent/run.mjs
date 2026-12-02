@@ -10,7 +10,7 @@ const runId = process.env.GITHUB_RUN_ID || "";
 const baseBranch = process.env.BASE_BRANCH || "main";
 const root = realpathSync(process.cwd());
 if (!apiKey) throw new Error("GEMINI_API_KEY ausente; nenhuma alteração foi feita.");
-if (!/^\\d+$/.test(runId)) throw new Error("GITHUB_RUN_ID inválido; execução encerrada.");
+if (!/^[0-9]+$/.test(runId)) throw new Error("GITHUB_RUN_ID inválido; execução encerrada.");
 
 // Evita duplicar trabalho enquanto uma PR de agente aguarda integração.
 try {
@@ -65,10 +65,10 @@ for (const file of result.files) {
   if (path.includes("\\") || path.includes("%") || path.includes("\0") || path.startsWith("/")
     || parts.some((part) => !part || part === "." || part === ".." || part.startsWith("."))
     || !(path.startsWith("src/game/") || path.startsWith("docs/"))
-    || /^docs\\/(?:architecture(?:\\/|$)|TASK-BOARD\\.md$)/i.test(path)
-    || /(^|\\/)(auth|saves?)(\\/|$)/i.test(path)
+    || /^docs\/(?:architecture(?:\/|$)|TASK-BOARD\.md$)/i.test(path)
+    || /(^|\/)(auth|saves?)(\/|$)/i.test(path)
     || /(secret|credential|token|firebase|worker|workflow)/i.test(path)
-    || /\\.(ya?ml|json|lock)$/i.test(path)) throw new Error(`Caminho/tipo protegido: ${path}`);
+    || /\.(ya?ml|json|lock)$/i.test(path)) throw new Error(\`Caminho/tipo protegido: \${path}\`);
   if (seen.has(path)) throw new Error(`Arquivo duplicado na resposta: ${path}`);
   seen.add(path);
   total += Buffer.byteLength(file.content, "utf8");
