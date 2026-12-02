@@ -5,18 +5,35 @@ import {
 import { dirname, resolve, sep } from "node:path";
 
 const apiKey = process.env.GEMINI_API_KEY;
-const task = (process.env.ENGINEERING_TASK || "").trim();
+const requestedTask = (process.env.ENGINEERING_TASK || "").trim();
 const runId = process.env.GITHUB_RUN_ID || "";
 const baseBranch = process.env.BASE_BRANCH || "main";
 const root = realpathSync(process.cwd());
 if (!apiKey) throw new Error("GEMINI_API_KEY ausente; nenhuma alteração foi feita.");
-if (!task) throw new Error("ENGINEERING_TASK obrigatória; informe uma tarefa explícita no workflow_dispatch.");
 if (!/^\d+$/.test(runId)) throw new Error("GITHUB_RUN_ID inválido; execução encerrada.");
 
+// Evita duplicar trabalho enquanto uma PR de agente aguarda revisão/integração.
+try {
+  const openAgentPrs = execFileSync("gh", ["pr", "list", "--state", "open", "--label", "agent-pr", "--json", "number,title,headRefName"], { encoding: "utf8" });
+  const pending = JSON.parse(openAgentPrs);
+  if (pending.length > 0) {
+    console.log("Ciclo pausado: " + pending.length + " PR(s) de agente aguardam revisão/integração.");
+    process.exit(0);
+  }
+} catch (error) {
+  throw new Error("Não foi possível verificar PRs de agente abertas; falha fechada para evitar duplicação: " + error.message);
+}
 const agents = readFileSync("AGENTS.md", "utf8");
+const taskBoard = readFileSync("docs/TASK-BOARD.md", "utf8");
 const policy = readFileSync("docs/architecture/AUTONOMOUS-ENGINEERING-AND-RELEASES.md", "utf8");
 const system = `Você é o agente de engenharia do jogo Tomas Vagabundo. Respeite AGENTS.md e a política de autonomia. Implemente uma melhoria pequena, completa, testável e compatível com o roteiro. Não altere autenticação, Firebase Rules, saves/persistência, dependências, workflows, scripts de CI/integração, infraestrutura, permissões ou segredos. Retorne SOMENTE JSON válido: {"title":string,"summary":string,"files":[{"path":string,"content":string}]}. Cada arquivo é uma criação ou substituição integral. Limite 8 arquivos e 100 KB. Caminhos permitidos: src/game/** e docs/**, exceto docs/architecture/AUTONOMOUS-ENGINEERING-AND-RELEASES.md. Não exclua arquivos. Se não houver melhoria segura, retorne files: [].`;
-const prompt = `REGRAS DO PROJETO (AGENTS.md):\n${agents.slice(0, 28000)}\n\nPOLÍTICA DE AUTONOMIA:\n${policy}\n\nTAREFA EXPLÍCITA DO SOLICITANTE:\n${task}\n\nNão amplie o escopo nem escolha outra tarefa. Se a solicitação for ambígua, conflitante com AGENTS.md ou sem caminho seguro, retorne files: [] e explique em summary.`;
+const taskSelection = requestedTask
+  ? "TAREFA EXPLÍCITA DO SOLICITANTE:\\n" + requestedTask + "\\nNão amplie o escopo nem escolha outra tarefa."
+  : "MODO AUTÔNOMO: selecione EXATAMENTE a próxima unidade de trabalho ainda pendente e segura, seguindo a ordem fixa do roteiro em AGENTS.md e as tarefas pendentes do docs/TASK-BOARD.md. Não altere a ordem nem reivindique arquivos reservados por outro agente. Priorize uma única unidade pequena e verificável. Se todas as etapas aplicáveis estiverem concluídas, ou não houver tarefa segura/desbloqueada, retorne files: [] e explique.";
+const prompt = "REGRAS DO PROJETO (AGENTS.md):\\n" + agents.slice(0, 28000)
+  + "\\n\\nQUADRO OFICIAL DE TAREFAS (docs/TASK-BOARD.md):\\n" + taskBoard.slice(0, 30000)
+  + "\\n\\nPOLÍTICA DE AUTONOMIA:\\n" + policy + "\\n\\n" + taskSelection
+  + "\\n\\nAntes de propor alterações, confira estado atual do código e não repita entregas existentes. Atualize documentação/estado somente dentro dos caminhos autorizados. Se o trabalho depender de aprovação, recurso, integração ou arquivo reservado, não o simule: retorne files: [] e explique o bloqueio.";
 const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
   method: "POST",
   headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
