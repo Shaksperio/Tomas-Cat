@@ -31,7 +31,7 @@ export interface EvidenceIssue {
 
 const safeGitPath = (path: string): boolean =>
   Boolean(path) && !path.startsWith('/') && !path.includes('\\') &&
-  !path.includes('%') && !path.includes('\\0') &&
+  !path.includes('%') && !path.includes('\0') &&
   path.split('/').every((part) => part !== '' && part !== '.' && part !== '..' && !part.startsWith('.'));
 
 export function validateCompletePages<T>(pages: CompletePage<T>[]): EvidenceIssue[] {
