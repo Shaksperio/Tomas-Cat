@@ -32,6 +32,29 @@ test('aceita alteração regular explicada pela lista de arquivos', () => {
   }), []);
 });
 
+test('ignora entradas de diretório recursivas e aceita caminhos .github como dados (risco classificado em camada separada)', () => {
+  const issues = validateTreeEvidence({
+    baseTree: [{ path: '.github', mode: '040000', type: 'tree', sha: 'old-tree' }],
+    headTree: [
+      { path: '.github', mode: '040000', type: 'tree', sha: 'new-tree' },
+      { path: '.github/workflows/ci.yml', mode: '100644', type: 'blob', sha: 'new-blob' },
+    ],
+    baseTruncated: false, headTruncated: false,
+    changedFiles: [{ filename: '.github/workflows/ci.yml', status: 'added' }],
+  });
+  assert.deepEqual(issues, []);
+});
+
+test('bloqueia status added incompatível com árvore', () => {
+  const issues = validateTreeEvidence({
+    baseTree: [{ path: 'src/existing.ts', mode: '100644', type: 'blob', sha: 'old' }],
+    headTree: [{ path: 'src/existing.ts', mode: '100644', type: 'blob', sha: 'new' }],
+    baseTruncated: false, headTruncated: false,
+    changedFiles: [{ filename: 'src/existing.ts', status: 'added' }],
+  });
+  assert.ok(issues.some((issue) => issue.code === 'UNEXPLAINED_TREE_CHANGE'));
+});
+
 test('bloqueia symlink, submódulo e modo executável', () => {
   for (const mode of ['120000', '160000', '100755']) {
     const issues = validateTreeEvidence({
