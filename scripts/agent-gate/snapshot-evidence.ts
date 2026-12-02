@@ -31,8 +31,8 @@ export interface EvidenceIssue {
 
 const safeGitPath = (path: string): boolean =>
   Boolean(path) && !path.startsWith('/') && !path.includes('\\') &&
-  !path.includes('%') && !path.includes('\0') &&
-  path.split('/').every((part) => part !== '' && part !== '.' && part !== '..' && !part.startsWith('.'));
+  !path.includes('\0') &&
+  path.split('/').every((part) => part !== '' && part !== '.' && part !== '..');
 
 export function validateCompletePages<T>(pages: CompletePage<T>[]): EvidenceIssue[] {
   const issues: EvidenceIssue[] = [];
@@ -72,9 +72,13 @@ export function validateTreeEvidence(args: {
     issues.push({ code: 'TREE_TRUNCATED', detail: 'Árvore Git recursiva truncada.' });
     return issues;
   }
-  const base = new Map(args.baseTree.map((entry) => [entry.path, entry]));
-  const head = new Map(args.headTree.map((entry) => [entry.path, entry]));
-  if (base.size !== args.baseTree.length || head.size !== args.headTree.length) {
+  // Recursive Git Trees also return directory entries; compare leaf objects only,
+  // otherwise parent tree SHA changes would look like unexplained file edits.
+  const baseLeaves = args.baseTree.filter((entry) => entry.type !== 'tree' && entry.mode !== '040000');
+  const headLeaves = args.headTree.filter((entry) => entry.type !== 'tree' && entry.mode !== '040000');
+  const base = new Map(baseLeaves.map((entry) => [entry.path, entry]));
+  const head = new Map(headLeaves.map((entry) => [entry.path, entry]));
+  if (base.size !== baseLeaves.length || head.size !== headLeaves.length) {
     issues.push({ code: 'DUPLICATE_PATH', detail: 'Caminho duplicado na árvore Git.' });
   }
 
@@ -95,9 +99,20 @@ export function validateTreeEvidence(args: {
     if (!changed.has(path)) issues.push({ code: 'UNEXPLAINED_TREE_CHANGE', detail: path });
   }
 
-  for (const path of changed.keys()) {
+  for (const [path, file] of changed.entries()) {
     const before = base.get(path);
     const after = head.get(path);
+    if (!before && !after) {
+      issues.push({ code: 'UNEXPLAINED_TREE_CHANGE', detail: `${path}: ausente nas duas árvores` });
+      continue;
+    }
+    if (file.status === 'added' && (!after || before)) {
+      issues.push({ code: 'UNEXPLAINED_TREE_CHANGE', detail: `${path}: status added incompatível com árvores` });
+    } else if (file.status === 'removed' && (!before || after)) {
+      issues.push({ code: 'UNEXPLAINED_TREE_CHANGE', detail: `${path}: status removed incompatível com árvores` });
+    } else if (file.status === 'modified' && (!before || !after)) {
+      issues.push({ code: 'UNEXPLAINED_TREE_CHANGE', detail: `${path}: status modified incompatível com árvores` });
+    }
     for (const entry of [before, after].filter((item): item is TreeEntry => Boolean(item))) {
       if (entry.mode === '120000' || entry.type === 'commit' || entry.mode === '160000') {
         issues.push({ code: 'UNSUPPORTED_MODE', detail: `${path}: ${entry.mode}/${entry.type}` });
