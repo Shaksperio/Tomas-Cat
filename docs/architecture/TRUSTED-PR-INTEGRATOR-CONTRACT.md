@@ -124,3 +124,8 @@ Teste positivo deve usar PR sintética comum sem código executável não confi�
 Foi adicionada a biblioteca pura `scripts/agent-gate/snapshot-evidence.ts` e sua suíte de testes. Ela valida continuidade/contagem/indicadores de paginação, árvores recursivas não truncadas, correspondência entre alterações da API e diferenças das árvores, caminhos seguros e modos Git permitidos. Symlinks, gitlinks/submódulos e arquivos executáveis são bloqueados. A biblioteca não faz chamadas de rede, não coleta dados sozinha, não autentica, não classifica risco completo e não executa merge.
 
 O teste está incluído automaticamente pelo padrão existente `scripts/agent-gate/*.test.ts` no script `npm test`. O coletor real ainda precisa buscar todas as páginas e árvores por API, converter respostas em evidências tipadas e chamar estes validadores. Até isso existir e passar testes ponta a ponta, `skipAuthorized` não pode ser tratado como prova produzida em produção.
+
+
+### Refinamentos da validação da árvore
+
+A API Git Trees recursiva também inclui entradas de diretório (`040000/tree`); o comparador agora exclui essas entradas estruturais e compara apenas objetos folha, evitando falso positivo quando o SHA de uma pasta muda por alteração de um filho. Caminhos como `.github/...` são sintaticamente válidos e permanecem sujeitos à classificação de risco separada; traversal, caminhos absolutos, separadores invertidos, segmentos vazios e byte NUL são rejeitados. A validação também confere compatibilidade básica entre status `added`, `removed` e `modified` e presença nas árvores.
