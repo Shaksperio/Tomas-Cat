@@ -8,7 +8,7 @@ const ok: GateInput = {
   author: 'agent-bot', headRef: 'claude/novo-recurso', headRepo: 'o/r', baseRepo: 'o/r', openAgentPrs: 0,
   reviews: [], labels: ['agent-pr'], baseRef: 'main', draft: false, mergedToday: 0,
   files: [{ filename: 'src/game/shop/catalog.ts', additions: 10, deletions: 2 }, { filename: 'docs/release-notes.md', additions: 3, deletions: 0 }],
-  checks: [{ name: 'build', status: 'completed', conclusion: 'success', headSha: 'a'.repeat(40) }, { name: 'deploy', status: 'completed', conclusion: 'skipped', headSha: 'a'.repeat(40) }],
+  checks: [{ name: 'build', status: 'completed', conclusion: 'success', headSha: 'a'.repeat(40) }, { name: 'deploy', status: 'completed', conclusion: 'skipped', headSha: 'a'.repeat(40), skipAuthorized: true }],
 };
 const reasonsFor = (patch: Partial<GateInput>) => evaluateGate({ ...ok, ...patch }, config).reasons.join(' | ');
 
@@ -52,10 +52,18 @@ test('checks falhos, cancelados, ignorados, pendentes ou ausentes não liberam',
 test('jobs exclusivos de publicação podem ser ignorados em PR', () => {
   const checks = [
     { name: 'build', status: 'completed', conclusion: 'success', headSha: 'a'.repeat(40) },
-    { name: 'deploy', status: 'completed', conclusion: 'skipped', headSha: 'a'.repeat(40) },
-    { name: 'Post-deploy health check', status: 'completed', conclusion: 'skipped', headSha: 'a'.repeat(40) },
+    { name: 'deploy', status: 'completed', conclusion: 'skipped', headSha: 'a'.repeat(40), skipAuthorized: true },
+    { name: 'Post-deploy health check', status: 'completed', conclusion: 'skipped', headSha: 'a'.repeat(40), skipAuthorized: true },
   ];
   assert.deepEqual(evaluateGate({ ...ok, checks }, config), { allow: true, reasons: [] });
+});
+
+test('check skipped sem autorização contextual é bloqueado', () => {
+  const unauthorized = [
+    { name: 'build', status: 'completed', conclusion: 'success', headSha: 'a'.repeat(40) },
+    { name: 'deploy', status: 'completed', conclusion: 'skipped', headSha: 'a'.repeat(40) },
+  ];
+  assert.match(reasonsFor({ checks: unauthorized }), /deploy.*skipped/);
 });
 
 test('rótulo não substitui autor, branch ou origem permitidos', () => {
