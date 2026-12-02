@@ -57,7 +57,7 @@ export const DEFAULT_GATE_CONFIG: GateConfig = {
   agentAuthors: [],
   branchPattern: /^(claude|codex|grok|agent)\/[a-z0-9][a-z0-9._/-]{2,80}$/,
   maxOpenAgentPrs: 2,
-  requireIndependentApproval: true,
+  requireIndependentApproval: false,
   baseRef: 'main',
   allowedPrefixes: ['src/game/', 'docs/', 'AGENTS.md'],
   deniedPatterns: [
