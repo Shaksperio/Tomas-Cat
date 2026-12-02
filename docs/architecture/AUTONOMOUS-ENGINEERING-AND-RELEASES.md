@@ -17,14 +17,14 @@ O mundo deve evoluir sem exigir aprovação humana para cada atualização de co
 
 ## Classes de risco
 
-### Elegíveis à autonomia após aprovação do integrador
+### Elegíveis para proposta por agente, sempre via PR e revisão humana
 
 - Conteúdo original: missões, diálogos, itens, construções, NPCs, biomas e cenários.
 - Sistemas isolados de jogo e extensões de módulos existentes.
 - Correções, testes, desempenho e balanceamento dentro de limites declarados.
 - Documentação técnica e atualização do estado de `AGENTS.md`.
 
-### Bloqueadas para merge automático
+### Áreas que exigem revisão humana específica antes de qualquer integração
 
 - Autenticação, identidade, Firebase Rules, contas e permissões.
 - Segredos, tokens, variáveis protegidas e credenciais.
