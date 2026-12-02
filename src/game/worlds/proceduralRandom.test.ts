@@ -95,3 +95,16 @@ test('nextInt rejeita a cauda incompleta do espaço de 64 bits antes de aplicar 
   assert.equal(random.nextInt(10, 13), 11);
   assert.equal(calls, 2);
 });
+
+test('mantém vetor de compatibilidade para o stream derivado terrain', () => {
+  const random = new ProceduralRandom(SEED).fork('terrain');
+  assert.deepEqual(
+    Array.from({ length: 4 }, () => random.nextUint64().toString(16).padStart(16, '0')),
+    [
+      'fb9d19ae7966c7bb',
+      '7e334569dbb5bacc',
+      'a9e2d0bff482f109',
+      '9efd20e8309baf35',
+    ],
+  );
+});
