@@ -2,7 +2,7 @@
 
 > **Toda IA (Claude, ChatGPT/Codex, Grok ou outra) lê este arquivo antes de começar qualquer trabalho e atualiza no mesmo commit em que reivindica, entrega ou abandona uma tarefa.** Ele existe para que duas IAs nunca façam a mesma coisa nem mexam no trabalho uma da outra.
 >
-> Última revisão: 2026-12-02 (ChatGPT/Codex: T-229 reivindicada para currículo integral da Cowila; T-224 segue em revisão na PR #109).
+> Última revisão: 2026-12-02 (ChatGPT/Codex: T-229 currículo integral e T-230 auditoria de orquestração Cowila; T-224 segue em revisão na PR #109).
 
 ## 1. Regras
 
@@ -41,6 +41,8 @@ IDs: `T-001`, `T-002`… sequenciais, nunca reutilizados.
 
 
 ## 3. Em andamento (reservadas)
+
+- [T-230] Auditoria de integração da inteligência central Cowila e coordenação multiagente — dono: ChatGPT/Codex — branch: `codex/cowila-orchestration-audit` — PR: pendente — reserva: `docs/architecture/COWILA-ORCHESTRATION-AUDIT.md` — desde: 2026-12-02 — escopo: mapear os fluxos reais de chat, decisões de agentes habitantes, runtime/skills e engenharia por PR; registrar lacunas, interfaces e owners; somente auditoria documental, sem editar `workers/`, `src/game/society/agents/`, workflows ou arquivos reservados.
 
 - [T-229] Currículo integral e mapa de competências da Cowila — dono: ChatGPT/Codex — branch: `codex/cowila-project-curriculum` — PR: pendente — reserva: `docs/architecture/COWILA-PROJECT-CURRICULUM.md` — desde: 2026-12-02 — escopo: currículo versionado para compreensão integral do projeto, MCR, cosmologia procedural, módulos, agentes/subagentes, cronograma, governança e execução; apenas documentação nesta etapa, sem editar Worker/runtime/AGENTS.md ou arquivos reservados.
 
