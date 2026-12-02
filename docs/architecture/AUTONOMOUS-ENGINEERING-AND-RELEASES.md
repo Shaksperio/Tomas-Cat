@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-O mundo deve evoluir sem exigir aprovação humana para cada atualização de conteúdo ou código de jogo. Agentes autorizados podem propor, implementar e testar mudanças; a integração automática só pode ocorrer por um avaliador determinístico separado do modelo generativo.
+O mundo deve evoluir sem exigir aprovação humana para cada atualização de conteúdo ou código de jogo. Agentes autorizados podem propor, implementar e testar mudanças em ciclos autônomos; toda integração continua sujeita a revisão humana.
 
 ## Fluxo operacional desejado
 
@@ -11,7 +11,7 @@ O mundo deve evoluir sem exigir aprovação humana para cada atualização de co
 3. O agente cria uma branch isolada e abre uma PR limitada a código de jogo e documentação.
 4. GitHub Actions executa testes, TypeScript e build no SHA exato da PR.
 5. Um avaliador confiável, executado a partir da branch padrão e sem executar código da PR, verifica autoria, origem, caminhos, limites, checks e políticas.
-6. Somente quando o integrador estiver habilitado e todas as regras forem satisfeitas, ele poderá fazer squash merge de mudanças de baixo risco.
+6. O Agent Gate emite apenas um relatório de elegibilidade; a decisão de integrar é humana.
 7. O push em `main` aciona GitHub Pages.
 8. Uma verificação pós-deploy deve confirmar disponibilidade e saúde básica antes de liberar a fila seguinte.
 
@@ -34,7 +34,7 @@ O mundo deve evoluir sem exigir aprovação humana para cada atualização de co
 
 Essas categorias podem receber PR e diagnóstico, mas exigem revisão humana específica.
 
-## Requisitos obrigatórios do integrador
+## Requisitos de segurança do Agent Gate e da revisão humana
 
 - Executar somente em workflow confiável da branch padrão; nunca fazer checkout nem executar código da PR em job com permissão de escrita.
 - Usar permissões mínimas e token de curta duração.
@@ -71,4 +71,4 @@ Essas categorias podem receber PR e diagnóstico, mas exigem revisão humana esp
 - O executor não faz merge, não publica diretamente e não comprova que o secret esteja configurado.
 - A proteção de caminhos inclui rejeição de symlinks, duplicatas, exclusões, arquivos ocultos e caminhos fora do escopo.
 - O rótulo `agent-pr` é apenas metadado de classificação; não é autorização.
-- Ainda não há integrador automático de merge, health check pós-deploy ou rollback automático verificado. Portanto, o ciclo completo PR → merge → deploy → health check ainda não está ativo.
+- Ainda não há integrador automático de merge, health check pós-deploy ou rollback automático verificado. O ciclo ativo é seleção → proposta em PR → CI/revisão humana → integração humana → deploy.
