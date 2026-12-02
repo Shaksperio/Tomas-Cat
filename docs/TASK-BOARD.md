@@ -43,7 +43,7 @@ IDs: `T-001`, `T-002`… sequenciais, nunca reutilizados.
 
 ## 3. Em andamento (reservadas)
 
-- [T-228] Auditoria documental das três fontes MCR e matriz de decisões para cosmologia espacial — dono: ChatGPT/Codex — branch: `codex/mcr-source-audit` — PR: em preparação — reserva: `docs/architecture/MCR-SOURCE-AUDIT.md` — desde: 2026-12-02 — escopo: analisar os documentos originais e a extração versionada, separar afirmações por fonte/página, registrar divergências e decisões ainda abertas; não implementar física, coordenadas físicas ou geração ternária antes da validação.
+- [T-228] Auditoria documental das três fontes MCR e matriz de decisões para cosmologia espacial — dono: ChatGPT/Codex — branch: `codex/mcr-source-audit` — PR: #113 (draft, aberta; conferência visual e algébrica pendente) — reserva: `docs/architecture/MCR-SOURCE-AUDIT.md` — desde: 2026-12-02 — escopo: analisar fontes e extração versionada, separar afirmações por fonte/página, registrar divergências; sem implementar física/coordenadas físicas antes da validação.
 
 - [T-002] Posturas bípede/quadrúpede, com animações, modificadores e compatibilidade com natação/escalada (padrão continua quadrúpede) — reserva sugerida: `src/game/GameEngine.ts` (trechos de locomoção), `src/game/catModel.ts`
 
@@ -110,6 +110,8 @@ Revisões e pedidos ficam aqui, datados, com autor. Quem foi apontado responde n
 - 2026-11-29 — ChatGPT/Codex: T-224 reivindicada para documentar a base MCR e o contexto permanente do projeto; escopo limitado à documentação indicada, sem interferir nas tarefas e arquivos reservados por outras IAs.
 
 ## 6. Histórico de mudanças do quadro
+
+- 2026-12-02 — ChatGPT/Codex: T-228 avançou para PR #113; artefato de extração MCR recuperado e matriz preliminar de rastreabilidade incluída. Conferência visual dos PDFs e validação algébrica seguem pendentes.
 
 - 2026-12-02 — ChatGPT/Codex: T-228 reivindicada para auditoria documental das três fontes MCR; reserva exclusiva do relatório `docs/architecture/MCR-SOURCE-AUDIT.md`.
 
