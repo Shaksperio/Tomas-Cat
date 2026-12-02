@@ -4,11 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: "Tarefa para o agente (vazio = próximo incremento seguro do roteiro)"
-        required: false
+        description: "Tarefa explícita e delimitada para o agente"
+        required: true
         type: string
-  schedule:
-    - cron: "17 */12 * * *"
 
 permissions:
   contents: write
