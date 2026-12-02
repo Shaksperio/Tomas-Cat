@@ -87,3 +87,14 @@ O agente não deve abrir PRs rotineiras para esses caminhos esperando aprovaçã
 - A proteção de caminhos do executor rejeita symlinks, duplicatas, exclusões, arquivos ocultos e caminhos fora do escopo.
 - O SHA atual conhecido desta PR (#70) é `7730072b38c5c75d0cab8fe0a78881ea46b4470d`; na consulta de 2026-12-02 não havia check-runs nem status concluído para esse SHA. A PR continua aberta.
 - **Ainda não existe integrador automático validado, auto-merge condicionado, health check pós-deploy nem recuperação automática verificada.** A implementação desses mecanismos é uma etapa pendente; esta política define o comportamento desejado, não afirma que ele já esteja operacional. O metadado do repositório consultado indica `allow_auto_merge=false`; essa configuração precisa ser habilitada pelo administrador antes de usar auto-merge nativo do GitHub.
+
+
+## Human Gate — decisão do autor (2026-12-02)
+
+As regras vinculantes de aprovação, classificação de risco, bloqueio de mudanças sensíveis, checks cumulativos, proteção de branch, integração condicionada ao SHA e publicação estão em [Human Gate](./HUMAN-GATE.md).
+
+- PR comum e não sensível: sem revisão humana rotineira; merge, deploy e publicação automáticos somente depois de todos os testes/checks obrigatórios passarem no SHA exato e todas as proteções aplicáveis serem satisfeitas.
+- PR sensível ou de segurança: bloqueada para aprovação humana explícita. Não integrar nem publicar automaticamente.
+- Se branch protection exigir review humano para uma PR comum, parar e solicitar ajuste administrativo humano da configuração; não simular aprovação nem contornar proteção.
+- Uma PR aberta não é aprovação nem conclusão. Conclusão exige merge confirmado e deploy/health check bem-sucedidos quando aplicáveis.
+- Esta política é a regra desejada. O integrador automático e o health check ainda precisam ser implementados e comprovados antes de afirmar que a publicação autônoma está ativa.
