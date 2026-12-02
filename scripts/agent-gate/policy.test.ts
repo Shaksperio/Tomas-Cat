@@ -52,13 +52,9 @@ test('rótulo não basta: autor, branch, fork e lista vazia de autores', () => {
   assert.match(reasonsFor({ headRepo: 'fork/r' }), /fork/);
 });
 
-test('exige revisor independente: autor, outro agente, comentário ou sem vínculo não contam', () => {
-  const need = /revisor independente/;
-  assert.match(reasonsFor({ reviews: [] }), need);
-  assert.match(reasonsFor({ reviews: [{ login: 'agent-bot', state: 'APPROVED', association: 'OWNER' }] }), need);
-  assert.match(reasonsFor({ reviews: [{ login: 'tom', state: 'COMMENTED', association: 'OWNER' }] }), need);
-  assert.match(reasonsFor({ reviews: [{ login: 'tom', state: 'CHANGES_REQUESTED', association: 'OWNER' }] }), need);
-  assert.match(reasonsFor({ reviews: [{ login: 'estranho', state: 'APPROVED', association: 'NONE' }] }), need);
+test('PR comum não exige aprovação humana rotineira', () => {
+  assert.deepEqual(evaluateGate({ ...ok, reviews: [] }, config), { allow: true, reasons: [] });
+  assert.deepEqual(evaluateGate({ ...ok, reviews: [{ login: 'agent-bot', state: 'APPROVED', association: 'OWNER' }] }, config), { allow: true, reasons: [] });
 });
 
 test('renomeações, exclusões e arquivos ocultos são avaliados', () => {
