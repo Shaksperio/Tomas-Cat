@@ -58,7 +58,7 @@ O agente não deve abrir PRs rotineiras para esses caminhos esperando aprovaçã
 - Não habilitar auto-merge em repositório/branch sem proteção suficiente e checks obrigatórios configurados. Nessa situação, bloquear e solicitar configuração/revisão humana.
 - Registrar decisão, autor, SHA, arquivos, checks, aprovações, política, merge SHA, workflow de deploy e health check.
 - Não permitir que o agente altere o próprio integrador, allowlists, permissões, proteções ou políticas que governam sua autorização.
-- Uma PR de agente aberta bloqueia a criação de outra proposta até ser integrada ou encerrada, evitando duplicação e sobreposição.
+- Qualquer outra PR de agente aberta bloqueia a criação de nova proposta até ser integrada ou encerrada, evitando duplicação e sobreposição.
 - Falha de CI, merge, deploy ou health check mantém a tarefa não concluída e congela a fila automática até diagnóstico seguro.
 
 ## Recuperação
@@ -85,7 +85,7 @@ O agente não deve abrir PRs rotineiras para esses caminhos esperando aprovaçã
 - O workflow do executor está configurado para rodar a cada 12 horas e por `workflow_dispatch`; o campo `task` manual é opcional. Sem tarefa fornecida, o executor consulta o roteiro e o quadro e seleciona a próxima etapa pendente.
 - O executor requer `GEMINI_API_KEY` e `AGENT_PR_TOKEN`. A configuração e os valores desses secrets não são visíveis para esta auditoria e não foram comprovados. O token deve ter somente as permissões mínimas necessárias neste repositório e não pode ser exposto ao Pages.
 - A proteção de caminhos do executor rejeita symlinks, duplicatas, exclusões, arquivos ocultos e caminhos fora do escopo.
-- O SHA atual conhecido desta PR (#70) é `7730072b38c5c75d0cab8fe0a78881ea46b4470d`; na consulta de 2026-12-02 não havia check-runs nem status concluído para esse SHA. A PR continua aberta.
+- O SHA citado em auditorias anteriores da PR #70 é apenas um registro histórico; o SHA operacional deve ser obtido novamente da API do GitHub em cada execução. Nunca reutilizar SHA armazenado em documentação.
 - **Ainda não existe integrador automático validado, auto-merge condicionado, health check pós-deploy nem recuperação automática verificada.** A implementação desses mecanismos é uma etapa pendente; esta política define o comportamento desejado, não afirma que ele já esteja operacional. O metadado do repositório consultado indica `allow_auto_merge=false`; essa configuração precisa ser habilitada pelo administrador antes de usar auto-merge nativo do GitHub.
 
 
@@ -98,3 +98,12 @@ As regras vinculantes de aprovação, classificação de risco, bloqueio de muda
 - Se branch protection exigir review humano para uma PR comum, parar e solicitar ajuste administrativo humano da configuração; não simular aprovação nem contornar proteção.
 - Uma PR aberta não é aprovação nem conclusão. Conclusão exige merge confirmado e deploy/health check bem-sucedidos quando aplicáveis.
 - Esta política é a regra desejada. O integrador automático e o health check ainda precisam ser implementados e comprovados antes de afirmar que a publicação autônoma está ativa.
+
+
+## Contrato mínimo da policy — revisão de 2026-12-02
+
+- `GateInput.headSha` representa o HEAD atual obtido da API do GitHub imediatamente antes da avaliação.
+- Cada `GateCheck` precisa carregar `headSha`; um check só satisfaz requisito se nome, conclusão e SHA corresponderem ao HEAD atual. Check de SHA anterior bloqueia a decisão e exige nova coleta.
+- `openAgentPrs` representa exclusivamente o número de OUTRAS PRs de agente abertas; o limite é zero, em concordância com a regra de proposta única.
+- O gate puro recebe dados; não autentica nem coleta evidências. O futuro integrador confiável ainda deverá obter check-runs e SHA diretamente da API, verificar árvore Git completa (incluindo modos de arquivo, symlinks, submódulos, renames e exclusões) e falhar fechado se qualquer página/dado estiver ausente.
+- A policy atual exige o check `build`. O workflow precisa demonstrar que esse job executa `npm test`, `npm run lint` e `npm run build`; verificações de segurança só podem ser declaradas obrigatórias depois de existirem como checks reais e protegidos no GitHub. O ruleset atual ainda não exige checks, portanto esta policy isolada não constitui proteção operacional.
