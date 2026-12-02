@@ -25,7 +25,6 @@ IDs: `T-001`, `T-002`… sequenciais, nunca reutilizados.
 
 ## 2. Tarefas livres (podem ser reivindicadas)
 
-- [T-231] Project Knowledge Plane da Cowila — dono: ChatGPT/Codex — branch: codex/cowila-project-knowledge-plane — PR: em preparação — reserva: docs/architecture/COWILA-PROJECT-KNOWLEDGE-PLANE.md — desde: 2026-12-02 — escopo: contrato documental de proveniência, classificação, ingestão, recuperação contextual e estado GitHub; sem indexador/runtime/Worker nesta etapa.
 
 
 > Antes de reivindicar, confirme no código se a tarefa já não foi feita (seção 4 do `AGENTS.md`, `git log`, PRs abertas).
@@ -44,6 +43,9 @@ IDs: `T-001`, `T-002`… sequenciais, nunca reutilizados.
 
 
 ## 3. Em andamento (reservadas)
+
+- [T-231] Project Knowledge Plane da Cowila — dono: ChatGPT/Codex — branch: codex/cowila-project-knowledge-plane — PR: #118 (draft pendente de CI) — reserva: docs/architecture/COWILA-PROJECT-KNOWLEDGE-PLANE.md — desde: 2026-12-02 — escopo: contrato documental de proveniência, classificação, ingestão, recuperação contextual e estado GitHub; sem indexador/runtime/Worker nesta etapa.
+
 
 - [T-230] Auditoria de integração da inteligência central Cowila e coordenação multiagente — dono: ChatGPT/Codex — branch: `codex/cowila-orchestration-audit` — PR: pendente — reserva: `docs/architecture/COWILA-ORCHESTRATION-AUDIT.md` — desde: 2026-12-02 — escopo: mapear os fluxos reais de chat, decisões de agentes habitantes, runtime/skills e engenharia por PR; registrar lacunas, interfaces e owners; somente auditoria documental, sem editar `workers/`, `src/game/society/agents/`, workflows ou arquivos reservados.
 
