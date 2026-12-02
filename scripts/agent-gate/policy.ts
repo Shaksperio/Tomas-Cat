@@ -70,7 +70,7 @@ export const DEFAULT_GATE_CONFIG: GateConfig = {
 export interface GateDecision { allow: boolean; reasons: string[]; }
 
 export function isSafePath(path: string): boolean {
-  if (!path || path.startsWith('/') || path.includes('\\\\') || path.includes('%') || path.includes('\\0')) return false;
+  if (!path || path.startsWith('/') || path.includes('\\') || path.includes('%') || path.includes('\\0')) return false;
   return path.split('/').every((segment) => segment !== '' && segment !== '..' && segment !== '.' && !segment.startsWith('.'));
 }
 
