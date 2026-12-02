@@ -4,10 +4,11 @@ import { DEFAULT_GATE_CONFIG, evaluateGate, isSafePath, type GateInput } from '.
 
 const config = { ...DEFAULT_GATE_CONFIG, agentAuthors: ['agent-bot'] };
 const ok: GateInput = {
-  author: 'agent-bot', headRef: 'claude/novo-recurso', headRepo: 'o/r', baseRepo: 'o/r', openAgentPrs: 1,
+  headSha: 'a'.repeat(40),
+  author: 'agent-bot', headRef: 'claude/novo-recurso', headRepo: 'o/r', baseRepo: 'o/r', openAgentPrs: 0,
   reviews: [], labels: ['agent-pr'], baseRef: 'main', draft: false, mergedToday: 0,
   files: [{ filename: 'src/game/shop/catalog.ts', additions: 10, deletions: 2 }, { filename: 'docs/release-notes.md', additions: 3, deletions: 0 }],
-  checks: [{ name: 'build', status: 'completed', conclusion: 'success' }, { name: 'deploy', status: 'completed', conclusion: 'skipped' }],
+  checks: [{ name: 'build', status: 'completed', conclusion: 'success', headSha: 'a'.repeat(40) }, { name: 'deploy', status: 'completed', conclusion: 'skipped', headSha: 'a'.repeat(40) }],
 };
 const reasonsFor = (patch: Partial<GateInput>) => evaluateGate({ ...ok, ...patch }, config).reasons.join(' | ');
 
@@ -39,20 +40,20 @@ test('arquivo fora das pastas permitidas é recusado', () => {
 });
 
 test('checks falhos, cancelados, ignorados, pendentes ou ausentes não liberam', () => {
-  const build = (conclusion: string | null, status = 'completed') => [{ name: 'build', status, conclusion }];
+  const build = (conclusion: string | null, status = 'completed') => [{ name: 'build', status, conclusion, headSha: 'a'.repeat(40) }];
   assert.match(reasonsFor({ checks: build('failure') }), /não aprovado/);
   assert.match(reasonsFor({ checks: build('cancelled') }), /não aprovado/);
   assert.match(reasonsFor({ checks: build('skipped') }), /não aprovado/);
   assert.match(reasonsFor({ checks: build(null, 'in_progress') }), /andamento/);
   assert.match(reasonsFor({ checks: [] }), /ausente/);
-  assert.match(reasonsFor({ checks: [...ok.checks, { name: 'lint', status: 'completed', conclusion: 'cancelled' }] }), /lint/);
+  assert.match(reasonsFor({ checks: [...ok.checks, { name: 'lint', status: 'completed', conclusion: 'cancelled', headSha: 'a'.repeat(40) }] }), /lint/);
 });
 
 test('jobs exclusivos de publicação podem ser ignorados em PR', () => {
   const checks = [
-    { name: 'build', status: 'completed', conclusion: 'success' },
-    { name: 'deploy', status: 'completed', conclusion: 'skipped' },
-    { name: 'Post-deploy health check', status: 'completed', conclusion: 'skipped' },
+    { name: 'build', status: 'completed', conclusion: 'success', headSha: 'a'.repeat(40) },
+    { name: 'deploy', status: 'completed', conclusion: 'skipped', headSha: 'a'.repeat(40) },
+    { name: 'Post-deploy health check', status: 'completed', conclusion: 'skipped', headSha: 'a'.repeat(40) },
   ];
   assert.deepEqual(evaluateGate({ ...ok, checks }, config), { allow: true, reasons: [] });
 });
@@ -62,6 +63,16 @@ test('rótulo não substitui autor, branch ou origem permitidos', () => {
   assert.match(evaluateGate(ok).reasons.join('|'), /não está na lista/);
   assert.match(reasonsFor({ headRef: 'feature/x' }), /fora do padrão/);
   assert.match(reasonsFor({ headRepo: 'fork/r' }), /fork/);
+});
+
+test('check de outro SHA não satisfaz requisito do HEAD atual', () => {
+  const stale = [{ name: 'build', status: 'completed', conclusion: 'success', headSha: 'b'.repeat(40) }];
+  assert.match(reasonsFor({ checks: stale }), /SHA atual/);
+  assert.match(reasonsFor({ checks: stale }), /SHA diferente/);
+});
+
+test('uma PR de agente concorrente bloqueia nova proposta', () => {
+  assert.match(reasonsFor({ openAgentPrs: 1 }), /outra PR de agente aberta/);
 });
 
 test('renomeações, exclusões e caminhos suspeitos são avaliados', () => {
