@@ -123,6 +123,22 @@ export function resolveGraphicsProfile(
   return profileForTier(mode, 'balanced', null);
 }
 
+/**
+ * Enable MSAA only when the selected tier requests it and the detected WebGL2
+ * context reports multisample support. High device-pixel ratios keep the
+ * existing performance safeguard.
+ */
+export function shouldEnableAntialiasing(
+  profile: GraphicsProfile,
+  capabilities: GraphicsCapabilities,
+  devicePixelRatio: number,
+): boolean {
+  return profile.antialias
+    && capabilities.webgl2
+    && capabilities.maxSamples > 0
+    && devicePixelRatio <= 1.5;
+}
+
 /** Collects browser/GPU facts only; it does not create or replace the game renderer. */
 export function readBrowserGraphicsCapabilities(): GraphicsCapabilities {
   if (typeof window === 'undefined' || typeof document === 'undefined' || typeof navigator === 'undefined') {
