@@ -1,63 +1,85 @@
 # Auditoria documental das fontes MCR
 
-**Estado:** inventário inicial; análise integral das fontes ainda pendente.  
+**Estado:** leitura do texto extraído concluída em nível de triagem; conferência visual das páginas e auditoria matemática integral ainda pendentes.  
 **Data:** 2026-12-02  
 **Tarefa:** T-228  
 **Branch:** `codex/mcr-source-audit`
 
 ## 1. Objetivo e regra de evidência
 
-Este relatório prepara a validação das três fontes autorais MCR antes de transformar conceitos cosmológicos em regras executáveis do jogo. Não trata a MCR como consenso científico: ela é a base conceitual autoral da ficção cosmológica de Tomas Vagabundo.
+Esta auditoria identifica o que as três fontes autorais efetivamente descrevem antes de transformar conceitos cosmológicos em regras executáveis do jogo. A MCR é tratada como base conceitual autoral do universo ficcional, não como consenso científico estabelecido.
 
-Uma afirmação só poderá ser marcada como **confirmada na fonte** quando houver referência verificável ao documento e à página (PDF) ou seção/parágrafo/tabela (DOCX). Resumos de conversas, notas secundárias e descrições de planos são pistas de pesquisa, não substitutos da fonte primária.
+O texto abaixo foi lido a partir do artefato de extração do GitHub Actions. Como o OCR pode conter erros e a extração do DOCX não preserva paginação física, citações e fórmulas críticas ainda exigem conferência no documento original. Nenhuma equação foi recalculada ou validada independentemente nesta etapa.
 
-## 2. Inventário localizado no repositório
+## 2. Fontes e artefato efetivamente inspecionados
 
-Na branch `codex/mcr-document-extraction`, o workflow `.github/workflows/extract-mcr-documents.yml` e a árvore do GitHub confirmam a presença destes documentos:
+Os três documentos estão versionados na branch `codex/mcr-document-extraction`:
 
-| Fonte | Caminho | Estado de acesso nesta auditoria |
+| Fonte | Localização textual verificada | Observação |
 |---|---|---|
-| Cosmovisão MCR | `docs/Cosmovisão MCR.pdf` | PDF versionado; conteúdo binário não foi inspecionado nesta etapa |
-| M.C.R (2° Edição) | `docs/M.C.R (2° Edição).docx` | DOCX versionado; conteúdo binário não foi inspecionado nesta etapa |
-| MCR Upgrade 3 | `docs/MCR Upgrade 3.pdf` | PDF versionado; conteúdo binário não foi inspecionado nesta etapa |
+| `Cosmovisão MCR.pdf` | PDF, páginas extraídas 19–22 e outras seções matemáticas | Texto PDF; alguns trechos iniciais foram OCR |
+| `M.C.R (2° Edição).docx` | Documento integral extraído em Markdown, sem paginação física preservada | Parágrafos e tabelas foram extraídos |
+| `MCR Upgrade 3.pdf` | PDF, páginas extraídas 13–16 e seções axiomáticas posteriores | Texto PDF; páginas iniciais incluem OCR |
 
-O workflow `Extract MCR source documents` extrai texto dos dois PDFs com PyMuPDF e OCR português/inglês quando necessário, e extrai parágrafos e tabelas do DOCX. O artefato `mcr-extracted-text` da execução **46261660187** foi localizado via API do GitHub, criado em 2026-11-29 e com expiração informada para **2026-12-06**. A ferramenta GitHub disponível nesta sessão expôs os metadados do artefato, mas não o conteúdo do ZIP; portanto, o texto extraído ainda precisa ser aberto e analisado.
+O workflow `Extract MCR source documents` produziu o artefato `mcr-extracted-text`, execução **46261660187**, artefato **15309839312**. O ZIP foi baixado e inspecionado nesta sessão; contém três arquivos Markdown (812.839 bytes descompactados).
 
-## 3. Pistas secundárias que precisam ser verificadas
+## 3. Achados com localização na fonte
 
-Um arquivo secundário de notas recuperado na Biblioteca descreve, como possíveis conceitos das fontes:
+### 3.1 Cosmovisão MCR
 
-- gravidade atrativa e repulsiva;
-- contração e bounce;
-- reciclagem de matéria/energia e herança entre ciclos;
-- uma hierarquia chamada Trindade Causal (Alfa-Axioma, Meta-Axioma e Beta-Axioma);
-- sete fases causais;
-- geração de três universos-filhos associada ao Super Blast;
-- uma geometria assimétrica para esses universos.
+- **Ciclo e mecanismo de bounce:** a apresentação e o resumo das seções descrevem contração, bounce repulsivo, expansão acelerada e retorno à contração. O texto associa o mecanismo repulsivo à torsão/spin fermiônico no enquadramento Einstein–Cartan. Referência: `Cosmovisão MCR.pdf`, páginas extraídas 19–22 (seções de introdução, fundamentos matemáticos, axiomas e equações modificadas).
+- **Alfa-Axioma e Meta-Axioma:** o resumo dos axiomas apresenta A como imperatividade da existência eterna e M' como reciclagem perpétua. Também menciona arquitetura de equilíbrio triádico como axioma derivado. Referência: página extraída 20.
+- **Atenção à interpretação:** nessa apresentação, “equilíbrio triádico” não basta para provar que todo evento de renascimento divide um universo em exatamente três universos-filhos. Essa regra aparece explicitamente e com mais detalhe no Upgrade 3, não deve ser inferida apenas do resumo da Cosmovisão.
 
-**Nenhum item desta lista está confirmado por esta auditoria nas páginas originais.** Não converter esses itens em equações, constantes, geometrias, probabilidades, regras de geração ou comportamento de runtime com base apenas nesse resumo.
+### 3.2 M.C.R (2° Edição)
 
-## 4. Divergências e perguntas de validação
+- A apresentação descreve um multiverso cíclico com gravidade atrativa e repulsiva, reciclagem e Super Buracos Brancos como origem de universos-filhos. O próprio prefácio caracteriza a obra como hipótese autoral e especulativa, não como verdade científica reconhecida.
+- A seção **6.5 — Integração com o Modelo do Multiverso Cíclico Repulsivo (MCR)** relaciona ERP, Universos-Fonte e Super Buracos Brancos a um espaço de configurações finito associado à proposta de Hawking. Também descreve diversidade por variações paramétricas finitas e heranças gravitacionais/energéticas/estruturais.
+- Referências: seção 6.5 e trechos introdutórios da obra. O extrator DOCX não preservou número de página; as referências devem permanecer por seção até conferência no arquivo original.
 
-A análise das fontes deverá responder, com citação de página/seção:
+### 3.3 MCR Upgrade 3
 
-1. O multiverso é finito em número de configurações, infinito em duração de ciclos, ou ambos em sentidos diferentes?
-2. A geração ternária é obrigatória em toda ocorrência de Super Blast ou há condições/limites explícitos?
-3. Como cada fonte define a relação entre Alfa-Axioma, Meta-Axioma e Beta-Axioma? A terminologia e as responsabilidades mudam entre edições?
-4. Qual é a definição formal de gravidade dual, contração, bounce, reciclagem e herança causal?
-5. A geometria assimétrica dos universos-filhos é descrita matematicamente ou apenas conceitualmente?
-6. Quais fórmulas, parâmetros e condições são explícitos nas fontes e quais são exemplos, hipóteses ou especulações?
-7. Existem contradições entre as três fontes ou revisões que indiquem substituição de uma regra antiga por outra?
+- **Sete fases causais:** páginas extraídas 13–16 enumeram Fase 0 (plano axiomático atemporal), Fase I (falha do sistema B e correção para B'), Fase II (estruturação universal), Fase III (reciclagem/transmutação), Fase IV (limiar/contração), Fase V (Super Blast) e Fase VI (geração e continuidade).
+- **Geração ternária:** página extraída 13 descreve o sistema B original como binário, com dois Super Blasts gêmeos sem vetor de assimetria, levando a colisão. A correção B' institui Geração de Trios Cíclicos (GTC).
+- **Estrutura de três universos:** páginas extraídas 14–16 descrevem Big Bang Ternário com três Centros de Estruturação Primordial em configuração triangular e, na Fase VI, divisão da energia do SB em três Universos-Filhos (U1, U2, U3) ao longo do Vetor de Assimetria, com trajetórias designadas e passagem pela Matriz de Separação.
+- **Papéis axiomáticos:** páginas extraídas 13–16 atribuem ao A a sustentação atemporal e correção do sistema; ao M' a dinâmica cíclica/ativação repulsiva; e ao B' a regra de GTC e a assimetria protetora. Seções posteriores do documento detalham estes papéis.
+- **Limite da evidência:** a descrição é conceitual e estrutural. O texto consultado não fornece, nesses trechos, coordenadas numéricas, ângulos, distâncias, velocidades, distribuição probabilística ou uma métrica espacial operacional para posicionar U1/U2/U3.
 
-## 5. Regras de implementação até a auditoria ser aprovada
+## 4. Diferenças entre versões e questões ainda abertas
 
-- A identidade hierárquica técnica já implementada não representa por si só a ontologia física do MCR.
-- O PRNG determinístico da T-227 fornece reprodutibilidade computacional, não leis físicas.
-- Não escolher sistema de coordenadas físico, métrica, topologia, distribuição espacial, escala de distâncias ou geometria dos universos-filhos antes da rastreabilidade documental.
-- Não implementar eventos de Super Blast ou ramificação ternária como simples `fork(3)`; a estrutura deve refletir exatamente as condições e relações que forem confirmadas.
-- Separar explicitamente: **conceito autoral**, **interpretação de design do jogo**, **algoritmo computacional** e **apresentação visual**.
-- Toda regra implementada deverá apontar para a linha da matriz de rastreabilidade e para sua fonte primária.
+1. **Evolução do modelo:** a Cosmovisão resume A e M' e menciona equilíbrio triádico derivado; o Upgrade 3 explicita a correção do sistema B binário para B' e a GTC. A documentação do jogo deve representar essa evolução sem projetar retrospectivamente B' sobre versões anteriores.
+2. **Escopo do ternário:** o Upgrade 3 associa GTC à Fase VI do ciclo descrito. Não está demonstrado que toda geração local de sistemas estelares, planetas ou luas tenha natureza ternária. A GTC é uma regra cosmológica de universo-filho, não um algoritmo para triplicar objetos do jogo.
+3. **Geometria:** configuração triangular e Vetor de Assimetria estão nomeados; ainda faltam parâmetros e uma definição geométrica quantitativa validada. Não escolher coordenadas físicas, ângulos ou distâncias arbitrárias.
+4. **Espaço de configurações finito:** a 2ª edição relaciona o MCR ao espaço finito de configurações de Hawking; falta determinar com precisão como isso se combina com a linguagem de ciclos eternos e com a GTC do Upgrade 3.
+5. **Equações:** a Cosmovisão contém fórmulas e parâmetros associados a Einstein–Cartan. Esta triagem não verificou consistência algébrica, unidades, condições de contorno nem compatibilidade entre versões. Não converter valores em constantes do jogo.
+6. **Terminologia:** Super Blast, Explosão Repulsiva Primordial, Super Buraco Branco Cósmico, Universos-Fonte e Universos-Filhos devem ter definições canônicas e relações versionadas antes de entrarem no catálogo/runtime.
 
-## 6. Próxima ação
+## 5. Consequências de engenharia para Tomas Vagabundo
 
-Recuperar e inspecionar o artefato `mcr-extracted-text` da execução 46261660187 enquanto ainda está disponível; confrontar o texto extraído com páginas dos PDFs em pontos críticos; preencher uma matriz com fonte, localização, citação curta, interpretação, grau de certeza e decisão de implementação. Só então propor o contrato de coordenadas e distribuição cosmológica.
+- O modelo de dados deve separar **cosmologia multiversal** (universos-filhos e relações causais) de **estrutura interna de um universo** (galáxias, sistemas, estrelas, planetas e luas).
+- A identidade hierárquica técnica da T-225 e o PRNG determinístico da T-227 são infraestrutura de endereçamento/reprodutibilidade; não são, por si, representação das leis MCR.
+- A GTC deve ser modelada como evento cosmológico versionado, com três entidades-filhas relacionadas ao evento e ao vetor de assimetria. Não usar simplesmente `fork(3)` como substituto do modelo causal.
+- A geometria triangular pode ser registrada como restrição qualitativa do contrato, mas sua instanciação em coordenadas fica bloqueada até que a fonte defina ou o design do jogo aprove explicitamente um modelo geométrico, identificado como abstração de gameplay e não como equação original.
+- A geração procedural de galáxias e sistemas dentro de cada universo pode avançar em camada independente, desde que não alegue derivar uma distribuição física MCR ainda não especificada.
+- Toda regra implementada deve apontar para fonte, seção/página, versão do conceito e classificação: textual explícita, interpretação de design ou hipótese técnica.
+
+## 6. Matriz preliminar de rastreabilidade
+
+| ID | Conceito | Fonte/localização | Estado | Decisão técnica |
+|---|---|---|---|---|
+| MCR-01 | Contração → bounce repulsivo → expansão | Cosmovisão, páginas extraídas 19–22 | Texto localizado; fórmulas não auditadas | Não codificar constantes físicas ainda |
+| MCR-02 | A como sustentação da existência; M' como reciclagem perpétua | Cosmovisão, página extraída 20 | Texto localizado | Registrar como conceitos axiomáticos versionados |
+| MCR-03 | Sistema B binário falha por colisão; B' corrige com GTC | Upgrade 3, página extraída 13 | Texto explícito | Modelar evolução B → B' como história causal |
+| MCR-04 | Três CEPs em configuração triangular | Upgrade 3, página extraída 14 | Texto explícito, sem parâmetros geométricos | Restrição qualitativa; coordenadas pendentes |
+| MCR-05 | SB gera U1/U2/U3 ao longo do Vetor de Assimetria | Upgrade 3, páginas extraídas 15–16 | Texto explícito, sem métrica quantitativa | Evento cosmológico com três filhos; sem posições numéricas |
+| MCR-06 | Espaço de configurações finito e heranças entre universos | M.C.R 2ª edição, seção 6.5 | Texto localizado; relação exata com GTC ainda aberta | Não assumir cardinalidade ou algoritmo de seleção |
+| MCR-07 | Sete fases causais (0–VI) | Upgrade 3, páginas extraídas 13–16 | Texto explícito | Máquina de estados conceitual candidata; validar transições completas |
+| MCR-08 | Distribuição espacial de galáxias/sistemas dentro de cada universo | Nenhuma regra quantitativa localizada nos trechos auditados | Não especificado | Pode ser design procedural independente, com rótulo de abstração |
+
+## 7. Próxima etapa
+
+1. Conferir visualmente as páginas citadas nos PDFs, especialmente equações e diagramas.
+2. Ler integralmente as seções axiomáticas e de GTC do Upgrade 3 e cruzar com os capítulos correspondentes da 2ª edição.
+3. Fechar um glossário canônico e uma matriz de decisões aprovada.
+4. Especificar separadamente: (a) grafo causal de universos, (b) geometria/endereçamento multiversal, (c) geração procedural interna de galáxias e sistemas.
+5. Só então criar contratos de coordenadas e distribuição. Até lá, não inserir leis físicas MCR inventadas no código.
