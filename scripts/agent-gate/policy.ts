@@ -103,7 +103,7 @@ export function evaluateGate(input: GateInput, config: GateConfig = DEFAULT_GATE
         reasons.push(`Arquivo fora das pastas permitidas: ${path}`);
       }
     }
-    if (file.status === 'removed' && /\\.test\\.[cm]?[jt]sx?$/.test(file.filename)) {
+    if (file.status === 'removed' && /\.test\.[cm]?[jt]sx?$/.test(file.filename)) {
       reasons.push(`Agente não pode excluir testes: ${file.filename}`);
     }
   }
