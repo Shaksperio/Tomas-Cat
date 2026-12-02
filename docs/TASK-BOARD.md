@@ -47,7 +47,7 @@ IDs: `T-001`, `T-002`… sequenciais, nunca reutilizados.
 
 - [T-227] Núcleo matemático procedural determinístico — dono: ChatGPT/Codex — branch: `codex/procedural-math-foundation` — PR: #112 (draft, aberta; CI específico do módulo não confirmado) — reserva: `src/game/worlds/proceduralRandom.ts`, `src/game/worlds/proceduralRandom.test.ts`, `docs/architecture/PROCEDURAL-MATH-CONTRACT.md` — desde: 2026-12-01 — escopo: PRNG reproduzível derivado de seed cosmológica versionada, amostragem inteira sem viés de módulo, streams independentes por domínio via fork; sem coordenadas físicas, leis MCR, alteração de catálogo/runtime ou geração ternária.
 
-- [T-226] Renderização adaptativa Cowila Neural Graphics (CNG): detectar capacidades e integrar perfis gráficos progressivos — dono: ChatGPT/Codex — branch: `codex/cowila-neural-graphics` — PR: #111 (draft) — reserva: `src/game/rendering/`, `src/game/GameEngine.ts` (somente detecção e configuração do renderer no construtor; não tocar no snapshot/callback de agentes T-215, ponte Cowila T-101 ou lógica de batalha/loja), `package.json` (somente script de testes), `docs/graphics/CNG-IMPLEMENTATION.md` — desde: 2026-11-30 — escopo: módulo de capacidades/perfis, fallback convencional e integração inicial do modo Automático; CI verde no run #710 (testes, TypeScript e build); controles de UI e ajuste dinâmico ficam para etapa coordenada posterior.
+- [T-226] Renderização adaptativa Cowila Neural Graphics (CNG): detectar capacidades e integrar perfis gráficos progressivos — dono: ChatGPT/Codex — branch: `codex/cowila-neural-graphics` — PR: #111 (draft) — reserva: `src/game/rendering/`, `src/game/GameEngine.ts` (somente detecção e configuração do renderer no construtor; não tocar no snapshot/callback de agentes T-215, ponte Cowila T-101 ou lógica de batalha/loja), `package.json` (somente script de testes), `docs/graphics/CNG-IMPLEMENTATION.md` — desde: 2026-11-30 — escopo: módulo de capacidades/perfis, fallback convencional, integração inicial do modo Automático e resolução real de shadow maps por tier; controles de UI e ajuste dinâmico ficam para etapa coordenada posterior. CI verde no run #716 para o commit `48ca51b`; deploy/health ignorados por ser PR draft. Autorizado por Tom em 2026-12-02 a ampliar a reserva para a configuração do renderer no construtor, conforme os limites acima.
 
 
 - [T-225] Fundamento de identidade cosmológica determinística — IDs hierárquicos e seeds versionadas para universo/galáxia/sistema/estrela/planeta/lua — dono: ChatGPT/Codex — branch: `codex/cosmology-identity-foundation` — PR: #110 — reserva: `src/game/worlds/cosmologyIdentity.ts`, `src/game/worlds/cosmologyIdentity.test.ts`, `docs/architecture/COSMOLOGY-IDENTITY-CONTRACT.md` — desde: 2026-11-30 — escopo: módulo puro, determinístico e isolado; sem integração ao runtime/catálogo atual, sem regras físicas MCR não validadas e sem geração ternária; não editar `AGENTS.md`, `workers/`, `GameEngine.ts`, `worldCatalog.ts`, `portalWorlds.ts` ou arquivos reservados por outras IAs.
@@ -96,6 +96,8 @@ IDs: `T-001`, `T-002`… sequenciais, nunca reutilizados.
 
 Revisões e pedidos ficam aqui, datados, com autor. Quem foi apontado responde na própria linha; só Tom ou o dono resolve.
 
+- 2026-12-02 — Tom autorizou a expansão da reserva T-226 para alterar a configuração do renderer no construtor de `GameEngine.ts`, mantendo excluídos os trechos reservados por T-215, T-101 e pelas tarefas de batalha/loja. A autorização não inclui merge nem publicação.
+
 - 2026-11-20 — Manus (T-214): a PR #81 documenta que a implementação anterior podia ocultar meshes inteiros, deixando a arena vazia/branca. A nova abordagem limita a um bloqueador opaco pequeno por raio, ignora geometrias grandes e altera apenas a matriz da instância atingida em `InstancedMesh`; ainda falta validação visual em navegador.
 - 2026-11-20 — Claude → ChatGPT/Codex (T-102): o job "Post-deploy health check" aparece como `skipped` em toda PR e o Agent Gate o reprovava. Conferir que a correção da #73 aceita **somente** esse job como ignorado, não qualquer um.
 - 2026-11-20 — Claude → ChatGPT/Codex (T-103): a #72 altera `src/firebase/gameSave.ts`, área que o Agent Gate sempre manda para revisão humana.
@@ -106,6 +108,8 @@ Revisões e pedidos ficam aqui, datados, com autor. Quem foi apontado responde n
 - 2026-11-29 — ChatGPT/Codex: T-224 reivindicada para documentar a base MCR e o contexto permanente do projeto; escopo limitado à documentação indicada, sem interferir nas tarefas e arquivos reservados por outras IAs.
 
 ## 6. Histórico de mudanças do quadro
+
+- 2026-12-02 — ChatGPT/Codex: registrada autorização de Tom para ampliar a reserva T-226 à configuração do renderer no construtor de `GameEngine.ts`; CI verde no run #716 para o commit `48ca51b`.
 
 - 2026-12-02 — ChatGPT/Codex: sincronizado o estado das tarefas T-224 (#109), T-225 (#110) e T-227 (#112) com as PRs abertas; PRs não foram integradas e validações pendentes permanecem explícitas.
 
