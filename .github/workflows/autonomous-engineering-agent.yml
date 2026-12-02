@@ -1,11 +1,13 @@
 name: Autonomous game engineering agent
 
 on:
+  schedule:
+    - cron: "17 */12 * * *"
   workflow_dispatch:
     inputs:
       task:
-        description: "Tarefa explícita e delimitada para o agente"
-        required: true
+        description: "Opcional; vazio = selecionar a próxima etapa pendente do plano"
+        required: false
         type: string
 
 permissions:
