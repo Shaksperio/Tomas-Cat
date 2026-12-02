@@ -2,51 +2,65 @@
 
 ## Objetivo
 
-O mundo deve evoluir sem exigir aprovação humana para cada atualização de conteúdo ou código de jogo. Agentes autorizados podem propor, implementar e testar mudanças em ciclos autônomos; toda integração continua sujeita a revisão humana.
+Cowila e os agentes autorizados devem executar o roteiro continuamente, sem exigir uma solicitação humana para cada ciclo. A autonomia de execução não equivale a aprovação: cada alteração entra por uma PR isolada e só pode ser integrada quando as evidências e as regras do próprio GitHub autorizarem.
 
 ## Fluxo operacional desejado
 
-1. Agentes do jogo e Cowila identificam necessidades e oportunidades de expansão.
-2. O agente de engenharia consulta `AGENTS.md` e o roteiro atual.
-3. O agente cria uma branch isolada e abre uma PR limitada a código de jogo e documentação.
-4. GitHub Actions executa testes, TypeScript e build no SHA exato da PR.
-5. Um avaliador confiável, executado a partir da branch padrão e sem executar código da PR, verifica autoria, origem, caminhos, limites, checks e políticas.
-6. O Agent Gate emite apenas um relatório de elegibilidade; a decisão de integrar é humana.
-7. O push em `main` aciona GitHub Pages.
-8. Uma verificação pós-deploy deve confirmar disponibilidade e saúde básica antes de liberar a fila seguinte.
+1. Cowila/agente consulta `AGENTS.md`, `docs/TASK-BOARD.md`, o roteiro e o estado atual do código.
+2. Seleciona uma única tarefa pendente, segura e não reservada; cria branch isolada e implementa a alteração.
+3. Abre uma PR com resumo, escopo, tarefa relacionada e evidências esperadas. **Criar a PR não conclui a tarefa nem aprova a alteração.**
+4. GitHub Actions executa os testes, TypeScript, build, verificações de segurança e todos os checks obrigatórios no SHA exato da PR.
+5. Um integrador confiável, executado a partir da branch padrão e sem executar código fornecido pela PR, valida identidade/autoria permitida, origem, escopo, caminhos, SHA, checks, aprovações e estado de merge.
+6. Se todos os checks obrigatórios estiverem verdes e todas as regras de proteção/revisão aplicáveis estiverem satisfeitas, o GitHub pode concluir o merge automático (preferencialmente via auto-merge nativo, com proteção de branch ativa). O integrador nunca ignora nem reduz uma regra do repositório.
+7. O merge em `main` aciona o workflow de deploy do GitHub Pages. A publicação só é considerada concluída depois de o workflow de deploy e a verificação pós-deploy terminarem com sucesso.
+8. Só então a tarefa pode ser marcada como **concluída**, registrando PR, SHA validado, merge SHA, checks e resultado do deploy. O próximo ciclo pode selecionar a próxima tarefa.
+
+## Estados obrigatórios da tarefa
+
+- **Pendente:** ainda não iniciada.
+- **Em andamento:** execução iniciada, PR aberta ou validação/revisão ainda pendente.
+- **Pausada/bloqueada:** falha, conflito, aprovação exigida, check pendente, ausência de evidência ou condição externa.
+- **Concluída:** PR integrada com sucesso após todos os checks e regras aplicáveis passarem; deploy/publicação e health check também concluídos quando a tarefa exigir publicação.
+
+Abrir uma PR, receber um comentário positivo, iniciar CI ou obter apenas parte dos checks verdes nunca é suficiente para marcar uma tarefa como concluída.
 
 ## Classes de risco
 
-### Elegíveis para proposta por agente, sempre via PR e revisão humana
+### Candidatas à integração automática, sempre via PR
 
 - Conteúdo original: missões, diálogos, itens, construções, NPCs, biomas e cenários.
 - Sistemas isolados de jogo e extensões de módulos existentes.
-- Correções, testes, desempenho e balanceamento dentro de limites declarados.
-- Documentação técnica e atualização do estado de `AGENTS.md`.
+- Correções, testes, desempenho e balanceamento dentro dos limites declarados.
+- Documentação técnica que não altere políticas, permissões ou arquivos reservados.
 
-### Áreas que exigem revisão humana específica antes de qualquer integração
+A integração automática só é elegível quando a PR satisfaz todos os controles do repositório. O rótulo `agent-pr` é apenas metadado, nunca autorização.
 
-- Autenticação, identidade, Firebase Rules, contas e permissões.
+### Revisão humana específica obrigatória antes da integração
+
+- Autenticação, identidade, contas, regras de acesso e permissões.
 - Segredos, tokens, variáveis protegidas e credenciais.
 - Dados persistentes, migrações, exclusão de saves e alterações irreversíveis.
-- Dependências, workflows, scripts de integração, branch protection, permissões GitHub e infraestrutura Cloudflare.
-- Pagamentos, privacidade e exportação de dados.
+- Dependências, workflows, scripts de integração, branch protection, permissões GitHub e infraestrutura.
+- Pagamentos, privacidade, exportação de dados e alterações de governança.
+- Qualquer mudança que as regras do repositório exijam revisão humana para aprovar.
 
-Essas categorias podem receber PR e diagnóstico, mas exigem revisão humana específica.
+Essas categorias podem ser diagnosticadas e propostas por PR, mas o integrador automático deve bloquear a integração até a revisão/aprovação humana específica exigida.
 
-## Requisitos de segurança do Agent Gate e da revisão humana
+## Requisitos de segurança do integrador
 
-- Executar somente em workflow confiável da branch padrão; nunca fazer checkout nem executar código da PR em job com permissão de escrita.
-- Usar permissões mínimas e token de curta duração.
-- Exigir allowlist explícita de autores; fork, autor desconhecido ou branch inesperada falha fechada.
-- Comparar o SHA atual da PR com o SHA que recebeu CI verde imediatamente antes do merge.
-- Exigir todos os checks obrigatórios em `success`; falha, cancelamento, skip não autorizado, ausência ou pendência bloqueiam.
-- Validar caminhos de origem e destino, renomeações, exclusões, volume, concorrência e limites diários.
-- Verificar estado de merge imediatamente antes da operação e usar proteção contra corrida por SHA.
-- Registrar decisão, autor, SHA, arquivos, checks, política, merge SHA e deploy.
-- Não permitir que o agente altere o próprio integrador, allowlists, permissões ou políticas.
-- O ciclo de seleção/implementação pode ser agendado e autônomo; merge automático permanece proibido. O Agent Gate é somente leitura e não deve receber permissão de escrita.
-- Uma PR de agente aberta bloqueia a criação de outra proposta até ser revisada/fechada, evitando duplicação e sobreposição.
+- Executar somente código confiável da branch padrão; nunca fazer checkout nem executar código da PR em job com permissão de escrita.
+- Usar permissões mínimas e token de curta duração; separar token de criação de PR do token de integração quando possível.
+- Exigir allowlist explícita de autores/agentes; fork, autor desconhecido ou branch inesperada falha fechada.
+- Confirmar que a PR está aberta, não é draft, tem base permitida e que o SHA atual é exatamente o SHA validado.
+- Exigir todos os checks obrigatórios em `success`; falha, cancelamento, skip não autorizado, ausência, execução incompleta ou pendência bloqueiam.
+- Exigir todas as aprovações e conversas resolvidas quando as regras do GitHub/repositório assim determinarem.
+- Verificar caminhos de origem e destino, renomeações, exclusões, volume, concorrência, limites diários e arquivos reservados.
+- Consultar a elegibilidade de merge do próprio GitHub imediatamente antes da integração; usar auto-merge nativo ou operação condicionada ao SHA esperado. Nunca desativar proteção de branch, dispensar review ou contornar regras.
+- Não habilitar auto-merge em repositório/branch sem proteção suficiente e checks obrigatórios configurados. Nessa situação, bloquear e solicitar configuração/revisão humana.
+- Registrar decisão, autor, SHA, arquivos, checks, aprovações, política, merge SHA, workflow de deploy e health check.
+- Não permitir que o agente altere o próprio integrador, allowlists, permissões, proteções ou políticas que governam sua autorização.
+- Uma PR de agente aberta bloqueia a criação de outra proposta até ser integrada ou encerrada, evitando duplicação e sobreposição.
+- Falha de CI, merge, deploy ou health check mantém a tarefa não concluída e congela a fila automática até diagnóstico seguro.
 
 ## Recuperação
 
@@ -58,17 +72,19 @@ Essas categorias podem receber PR e diagnóstico, mas exigem revisão humana esp
 
 ## Decisão operacional atualizada em 2026-12-02
 
-- O workflow do agente executa por `schedule` a cada 12 horas e também aceita `workflow_dispatch` manual.
+- O workflow do agente está configurado para executar por `schedule` a cada 12 horas e também aceita `workflow_dispatch` manual. O agendamento só fica ativo quando a versão do workflow estiver integrada à branch padrão.
 - Quando a entrada manual está vazia (ou a execução é agendada), o agente consulta `AGENTS.md` e `docs/TASK-BOARD.md`, escolhe a próxima etapa pendente na ordem do roteiro e trabalha em uma única unidade por ciclo.
 - Se existir PR de agente aberta, o ciclo aguarda para evitar duplicação; depois que a PR for integrada/fechada, o próximo agendamento pode selecionar a etapa seguinte.
-- A seleção autônoma não concede permissão de merge/deploy. Tarefas ambíguas, bloqueadas, reservadas ou sem caminho seguro falham fechadas.
+- A execução autônoma não concede aprovação automática. PR aberta permanece em andamento.
+- Após checks verdes e cumprimento integral das proteções e aprovações aplicáveis, a integração e o deploy automáticos ficam autorizados. Nenhuma regra do GitHub pode ser ignorada.
+- A conclusão só é registrada com evidência de PR integrada, checks aprovados e, quando aplicável, deploy e health check concluídos.
 
-## Estado real em 2026-11-19
+## Estado real verificado em 2026-12-02
 
-- O Agent Gate em `.github/workflows/agent-gate.yml` e `scripts/agent-gate/` é somente leitura; ele avalia elegibilidade e não faz merge.
-- O executor generativo em `scripts/engineering-agent/run.mjs` é proponente: consulta Gemini, limita os arquivos, cria branch e PR.
-- O workflow do executor roda a cada 12 horas e também por `workflow_dispatch`; o campo `task` manual é opcional. Sem tarefa fornecida, o executor consulta o roteiro e o quadro e seleciona a próxima etapa pendente. Uma PR de agente aberta bloqueia novo ciclo para evitar duplicação. Requer os secrets `GEMINI_API_KEY` e `AGENT_PR_TOKEN`. O segundo deve ser um fine-grained PAT ou GitHub App token com acesso somente a este repositório e permissões Contents: read/write, Pull requests: read/write e Issues: read/write (para garantir o rótulo `agent-pr`). Ele é usado no checkout/push e no GitHub CLI para que PRs criadas pelo agente acionem os workflows de CI; o `GITHUB_TOKEN` padrão não deve ser usado para esse fluxo porque eventos originados por ele não disparam novos workflows.
-- O executor não faz merge, não publica diretamente e não comprova que o secret esteja configurado.
-- A proteção de caminhos inclui rejeição de symlinks, duplicatas, exclusões, arquivos ocultos e caminhos fora do escopo.
-- O rótulo `agent-pr` é apenas metadado de classificação; não é autorização.
-- Ainda não há integrador automático de merge, health check pós-deploy ou rollback automático verificado. O ciclo ativo é seleção → proposta em PR → CI/revisão humana → integração humana → deploy.
+- O workflow `.github/workflows/agent-gate.yml` e `scripts/agent-gate/` ainda representam um gate somente leitura; o gate atual não integra PRs.
+- O executor generativo em `scripts/engineering-agent/run.mjs` consulta Gemini, limita os arquivos, cria branch e PR; não faz merge nem publica diretamente.
+- O workflow do executor está configurado para rodar a cada 12 horas e por `workflow_dispatch`; o campo `task` manual é opcional. Sem tarefa fornecida, o executor consulta o roteiro e o quadro e seleciona a próxima etapa pendente.
+- O executor requer `GEMINI_API_KEY` e `AGENT_PR_TOKEN`. A configuração e os valores desses secrets não são visíveis para esta auditoria e não foram comprovados. O token deve ter somente as permissões mínimas necessárias neste repositório e não pode ser exposto ao Pages.
+- A proteção de caminhos do executor rejeita symlinks, duplicatas, exclusões, arquivos ocultos e caminhos fora do escopo.
+- O SHA atual conhecido desta PR (#70) é `7730072b38c5c75d0cab8fe0a78881ea46b4470d`; na consulta de 2026-12-02 não havia check-runs nem status concluído para esse SHA. A PR continua aberta.
+- **Ainda não existe integrador automático validado, auto-merge condicionado, health check pós-deploy nem recuperação automática verificada.** A implementação desses mecanismos é uma etapa pendente; esta política define o comportamento desejado, não afirma que ele já esteja operacional.
