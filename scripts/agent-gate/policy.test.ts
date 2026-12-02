@@ -44,6 +44,15 @@ test('checks falhos, cancelados, ignorados, pendentes ou ausentes não liberam',
   assert.match(reasonsFor({ checks: [...ok.checks, { name: 'lint', status: 'completed', conclusion: 'cancelled' }] }), /lint/);
 });
 
+test('jobs exclusivos de publicação podem ser ignorados em PR', () => {
+  const checks = [
+    { name: 'build', status: 'completed', conclusion: 'success' },
+    { name: 'deploy', status: 'completed', conclusion: 'skipped' },
+    { name: 'Post-deploy health check', status: 'completed', conclusion: 'skipped' },
+  ];
+  assert.deepEqual(evaluateGate({ ...ok, checks }, config), { allow: true, reasons: [] });
+});
+
 test('rótulo não basta: autor, branch, fork e lista vazia de autores', () => {
   assert.match(reasonsFor({ author: 'intruso' }), /não está na lista/);
   assert.match(evaluateGate(ok).reasons.join('|'), /não está na lista/); // configuração padrão = falha fechada
