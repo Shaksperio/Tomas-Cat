@@ -60,7 +60,7 @@ Consultar check-runs e commit statuses para o HEAD SHA obtido no snapshot. Para 
 - ausência de check obrigatório duplicado ou contraditório;
 - todas as páginas coletadas.
 
-Nenhum check ausente, pending, queued, in_progress, neutral, cancelled, timed_out, action_required, stale ou skipped é sucesso. Skipped só pode ser aceito para um job explicitamente condicional, com razão e condição verificadas pelo workflow confiável. O conjunto mínimo previsto é testes, lint/TypeScript, build e verificações de segurança/dependências. A policy não deve aceitar apenas um check genérico `build` até que o workflow prove e teste que ele agrega todas essas etapas.
+Nenhum check ausente, pending, queued, in_progress, neutral, cancelled, timed_out, action_required, stale ou skipped é sucesso. Skipped só pode ser aceito para um job explicitamente condicional, com razão e condição verificadas pelo workflow confiável. A entrada pura da policy exige `skipAuthorized: true`; esse booleano só pode ser preenchido pelo coletor confiável após validar evento, condição e motivo. O valor vindo de payload não confiável ou fornecido pelo agente nunca é aceito. O conjunto mínimo previsto é testes, lint/TypeScript, build e verificações de segurança/dependências. A policy não deve aceitar apenas um check genérico `build` até que o workflow prove e teste que ele agrega todas essas etapas.
 
 Checks executados em SHA anterior nunca são reutilizados. Recoletar os checks imediatamente antes do merge.
 
