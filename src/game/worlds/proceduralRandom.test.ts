@@ -79,3 +79,19 @@ test('fork não depende do consumo anterior do fluxo pai', () => {
   first.nextUint64();
   assert.equal(first.fork('flora').nextUint64(), second.fork('flora').nextUint64());
 });
+
+test('nextInt rejeita a cauda incompleta do espaço de 64 bits antes de aplicar módulo', () => {
+  const random = new ProceduralRandom(SEED);
+  const samples = [(1n << 64n) - 1n, 1n];
+  let calls = 0;
+  (random as unknown as { nextUint64: () => bigint }).nextUint64 = () => {
+    calls += 1;
+    const sample = samples.shift();
+    if (sample === undefined) throw new Error('amostras determinísticas esgotadas');
+    return sample;
+  };
+
+  // Para span=3, 2^64 mod 3 = 1; o maior uint64 está na cauda rejeitada.
+  assert.equal(random.nextInt(10, 13), 11);
+  assert.equal(calls, 2);
+});
