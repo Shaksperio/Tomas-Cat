@@ -71,7 +71,7 @@ test('renomeações, exclusões e caminhos suspeitos são avaliados', () => {
   assert.match(reasonsFor({ files: [{ filename: 'src/game/../../x.ts', additions: 1, deletions: 0 }] }), /suspeito/);
   assert.match(reasonsFor({ files: [{ filename: 'tsconfig.json', additions: 1, deletions: 0 }] }), /sensível/);
   assert.equal(isSafePath('src/game/a.ts'), true);
-  for (const bad of ['/etc/passwd', 'a//b', 'a/../b', 'a\\\\b', 'a/%2e%2e/b', '.env', 'src/.x']) assert.equal(isSafePath(bad), false, bad);
+  for (const bad of ['/etc/passwd', 'a//b', 'a/../b', 'a\\b', 'a/%2e%2e/b', '.env', 'src/.x']) assert.equal(isSafePath(bad), false, bad);
 });
 
 test('limites de tamanho e teto diário', () => {
