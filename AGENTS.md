@@ -9,7 +9,7 @@
 
 - **Nome:** Tomas Vagabundo (nome interno antigo: FELIS-09). O gato jogável se chama **Tomas Vagabundo**.
 - **Repositório:** https://github.com/Shaksperio/Tomas-Cat — autor: Tom (Antonio), `Shaksperio`.
-- **O que é:** jogo 3D de mundo aberto e sobrevivência, em terceira pessoa, com um gato abandonado numa metrópole devastada. Roda no navegador. **Diretriz de mundo (2026-12-02): Mundo Virtual** — uma realidade original, explorável e persistente, formada por universos, galáxias, sistemas planetários, mundos e sociedades autônomas com regras consistentes. A narrativa e a identidade visual são próprias do projeto; não usar Matrix como conceito, nome ou referência de lore.
+- **O que é:** jogo 3D de mundo aberto e sobrevivência, em terceira pessoa, com um gato abandonado numa metrópole devastada. Roda no navegador. **Diretriz de mundo (2026-12-02): Mundo Virtual** — uma realidade original, explorável e persistente, formada por universos, galáxias, sistemas planetários, mundos e sociedades autônomas com regras consistentes. A narrativa, a terminologia e a identidade visual são próprias do projeto e não devem incorporar conceitos ou nomes de outras franquias.
 - **Stack:** React 19, TypeScript, Three.js, Vite, Tailwind CSS 4. Sem engine externa.
 - **Publicação:** GitHub Pages, https://shaksperio.github.io/Tomas-Cat/ (base `/Tomas-Cat/` em `vite.config.ts`). Deploy automático a cada push na `main`, pelo workflow `.github/workflows/deploy-pages.yml`.
 - **Origem:** criado no Google AI Studio; versionado aqui. Mantenha a configuração do Vite e o workflow ao sincronizar.
