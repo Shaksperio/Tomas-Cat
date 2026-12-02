@@ -116,7 +116,7 @@ try {
   execFileSync("gh", ["label", "create", "agent-pr", "--color", "1D76DB", "--description", "PR criada por agente autorizado"], { stdio: "ignore" });
 } catch {
   const labels = execFileSync("gh", ["label", "list", "--search", "agent-pr", "--json", "name", "--jq", ".[].name"], { encoding: "utf8" })
-    .split("\\n").map((name) => name.trim());
+    .split("\n").map((name) => name.trim());
   if (!labels.includes("agent-pr")) throw new Error("Não foi possível garantir o rótulo agent-pr; PR não será criada.");
 }
 const body = [
@@ -126,7 +126,7 @@ const body = [
   "- Gerada por IA com escopo limitado a código de jogo e documentação.",
   "- Esta PR não recebe permissão de merge ou deploy.",
   "- CI obrigatório deve validar o SHA exato antes de qualquer integração.",
-  "- O Agent Gate exige aprovação independente e mantém áreas sensíveis bloqueadas.",
+  "- Mudanças comuns só podem ser integradas após CI/checks verdes e proteções satisfeitas, sem revisão humana rotineira.",\n  "- Mudanças sensíveis permanecem bloqueadas para autorização humana específica.",
 ].join("\n");
 execFileSync("gh", ["pr", "create", "--base", baseBranch, "--head", slug, "--title", result.title, "--body", body, "--label", "agent-pr"], { stdio: "inherit" });
 console.log(`PR criada com ${changed.length} arquivo(s): ${changed.join(", ")}`);
