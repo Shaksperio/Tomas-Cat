@@ -68,7 +68,7 @@ for (const file of result.files) {
     || /^docs\/(?:architecture(?:\/|$)|TASK-BOARD\.md$)/i.test(path)
     || /(^|\/)(auth|saves?)(\/|$)/i.test(path)
     || /(secret|credential|token|firebase|worker|workflow)/i.test(path)
-    || /\.(ya?ml|json|lock)$/i.test(path)) throw new Error(\`Caminho/tipo protegido: \${path}\`);
+    || /\.(ya?ml|json|lock)$/i.test(path)) throw new Error("Caminho/tipo protegido: " + path);
   if (seen.has(path)) throw new Error(`Arquivo duplicado na resposta: ${path}`);
   seen.add(path);
   total += Buffer.byteLength(file.content, "utf8");
