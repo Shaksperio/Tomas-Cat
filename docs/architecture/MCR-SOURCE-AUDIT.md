@@ -13,15 +13,15 @@ O texto abaixo foi lido a partir do artefato de extração do GitHub Actions. Co
 
 ## 2. Fontes e artefato efetivamente inspecionados
 
-Os três documentos estão versionados na branch `codex/mcr-document-extraction`:
+A árvore Git recursiva da branch `codex/mcr-document-extraction`, conferida no commit `b9a07e43b0121443e752ec0a963aa766aabccefa`, contém os dois PDFs abaixo. **O DOCX da 2ª edição não aparece nessa árvore**, embora o artefato de extração anterior contenha seu texto extraído; portanto, a auditoria textual dessa edição não equivale a uma inspeção do arquivo original e sua conferência visual permanece pendente.
 
-| Fonte | Localização textual verificada | Observação |
+| Fonte | Evidência disponível | Observação |
 |---|---|---|
-| `Cosmovisão MCR.pdf` | PDF, páginas extraídas 19–22 e outras seções matemáticas | Texto PDF; alguns trechos iniciais foram OCR |
-| `M.C.R (2° Edição).docx` | Documento integral extraído em Markdown, sem paginação física preservada | Parágrafos e tabelas foram extraídos |
-| `MCR Upgrade 3.pdf` | PDF, páginas extraídas 13–16 e seções axiomáticas posteriores | Texto PDF; páginas iniciais incluem OCR |
+| `docs/Cosmovisão MCR.pdf` | PDF versionado (3.381.598 bytes); páginas extraídas 19–22 e outras seções matemáticas | Texto extraído; alguns trechos iniciais foram OCR. Conferência visual ainda pendente |
+| `M.C.R (2° Edição).docx` | Texto extraído no artefato do workflow; arquivo DOCX ausente na árvore da branch verificada | Sem paginação física preservada; obter e versionar/inspecionar o original antes de validar citações |
+| `docs/MCR Upgrade 3.pdf` | PDF versionado (6.976.251 bytes); páginas extraídas 13–16 e seções axiomáticas posteriores | Texto extraído; páginas iniciais incluem OCR. Conferência visual ainda pendente |
 
-O workflow `Extract MCR source documents` produziu o artefato `mcr-extracted-text`, execução **46261660187**, artefato **15309839312**. O ZIP foi baixado e inspecionado nesta sessão; contém três arquivos Markdown (812.839 bytes descompactados).
+O workflow `Extract MCR source documents` produziu o artefato `mcr-extracted-text`, execução **46261660187**, artefato **15309839312**. O ZIP foi baixado e inspecionado na execução anterior; contém três arquivos Markdown (812.839 bytes descompactados). O artefato comprova a disponibilidade do texto extraído, mas não substitui os originais para conferência visual de fórmulas, diagramas, paginação e contexto.
 
 ## 3. Achados com localização na fonte
 
