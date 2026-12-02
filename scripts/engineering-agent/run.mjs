@@ -10,14 +10,14 @@ const runId = process.env.GITHUB_RUN_ID || "";
 const baseBranch = process.env.BASE_BRANCH || "main";
 const root = realpathSync(process.cwd());
 if (!apiKey) throw new Error("GEMINI_API_KEY ausente; nenhuma alteração foi feita.");
-if (!/^\d+$/.test(runId)) throw new Error("GITHUB_RUN_ID inválido; execução encerrada.");
+if (!/^\\d+$/.test(runId)) throw new Error("GITHUB_RUN_ID inválido; execução encerrada.");
 
-// Evita duplicar trabalho enquanto uma PR de agente aguarda revisão/integração.
+// Evita duplicar trabalho enquanto uma PR de agente aguarda integração.
 try {
   const openAgentPrs = execFileSync("gh", ["pr", "list", "--state", "open", "--label", "agent-pr", "--json", "number,title,headRefName"], { encoding: "utf8" });
   const pending = JSON.parse(openAgentPrs);
   if (pending.length > 0) {
-    console.log("Ciclo pausado: " + pending.length + " PR(s) de agente aguardam revisão/integração.");
+    console.log("Ciclo pausado: " + pending.length + " PR(s) de agente aguardam integração.");
     process.exit(0);
   }
 } catch (error) {
@@ -26,14 +26,14 @@ try {
 const agents = readFileSync("AGENTS.md", "utf8");
 const taskBoard = readFileSync("docs/TASK-BOARD.md", "utf8");
 const policy = readFileSync("docs/architecture/AUTONOMOUS-ENGINEERING-AND-RELEASES.md", "utf8");
-const system = `Você é o agente de engenharia do jogo Tomas Vagabundo. Respeite AGENTS.md e a política de autonomia. Implemente uma melhoria pequena, completa, testável e compatível com o roteiro. Não altere autenticação, Firebase Rules, saves/persistência, dependências, workflows, scripts de CI/integração, infraestrutura, permissões ou segredos. Retorne SOMENTE JSON válido: {"title":string,"summary":string,"files":[{"path":string,"content":string}]}. Cada arquivo é uma criação ou substituição integral. Limite 8 arquivos e 100 KB. Caminhos permitidos: src/game/** e docs/**, exceto docs/architecture/AUTONOMOUS-ENGINEERING-AND-RELEASES.md. Não exclua arquivos. Se não houver melhoria segura, retorne files: [].`;
+const system = `Você é o agente de engenharia do jogo Tomas Vagabundo. Respeite AGENTS.md e a política de autonomia. Implemente uma melhoria pequena, completa, testável e compatível com o roteiro. Não altere autenticação, Firebase Rules, saves/persistência, dependências, workflows, scripts de CI/integração, infraestrutura, permissões, segredos, o quadro oficial de tarefas ou qualquer documento de arquitetura/governança. Retorne SOMENTE JSON válido: {"title":string,"summary":string,"files":[{"path":string,"content":string}]}. Cada arquivo é uma criação ou substituição integral. Limite 8 arquivos e 100 KB. Caminhos permitidos: src/game/** e documentos comuns em docs/**; docs/architecture/** e docs/TASK-BOARD.md são reservados e bloqueados pelo executor. Não exclua arquivos. Se não houver melhoria segura, retorne files: [].`;
 const taskSelection = requestedTask
   ? "TAREFA EXPLÍCITA DO SOLICITANTE:\\n" + requestedTask + "\\nNão amplie o escopo nem escolha outra tarefa."
   : "MODO AUTÔNOMO: selecione EXATAMENTE a próxima unidade de trabalho ainda pendente e segura, seguindo a ordem fixa do roteiro em AGENTS.md e as tarefas pendentes do docs/TASK-BOARD.md. Não altere a ordem nem reivindique arquivos reservados por outro agente. Priorize uma única unidade pequena e verificável. Se todas as etapas aplicáveis estiverem concluídas, ou não houver tarefa segura/desbloqueada, retorne files: [] e explique.";
 const prompt = "REGRAS DO PROJETO (AGENTS.md):\\n" + agents.slice(0, 28000)
   + "\\n\\nQUADRO OFICIAL DE TAREFAS (docs/TASK-BOARD.md):\\n" + taskBoard.slice(0, 30000)
   + "\\n\\nPOLÍTICA DE AUTONOMIA:\\n" + policy + "\\n\\n" + taskSelection
-  + "\\n\\nAntes de propor alterações, confira estado atual do código e não repita entregas existentes. Atualize documentação/estado somente dentro dos caminhos autorizados. Se o trabalho depender de aprovação, recurso, integração ou arquivo reservado, não o simule: retorne files: [] e explique o bloqueio.";
+  + "\\n\\nAntes de propor alterações, confira estado atual do código e não repita entregas existentes. Não altere quadro de tarefas, documentos de arquitetura/governança, nem arquivos reservados. Se o trabalho depender de aprovação, recurso, integração ou arquivo reservado, retorne files: [] e explique o bloqueio.";
 const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
   method: "POST",
   headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
@@ -65,10 +65,10 @@ for (const file of result.files) {
   if (path.includes("\\") || path.includes("%") || path.includes("\0") || path.startsWith("/")
     || parts.some((part) => !part || part === "." || part === ".." || part.startsWith("."))
     || !(path.startsWith("src/game/") || path.startsWith("docs/"))
-    || path === "docs/architecture/AUTONOMOUS-ENGINEERING-AND-RELEASES.md"
-    || /(^|\/)(auth|saves?)(\/|$)/i.test(path)
+    || /^docs\\/(?:architecture(?:\\/|$)|TASK-BOARD\\.md$)/i.test(path)
+    || /(^|\\/)(auth|saves?)(\\/|$)/i.test(path)
     || /(secret|credential|token|firebase|worker|workflow)/i.test(path)
-    || /\.(ya?ml|json|lock)$/i.test(path)) throw new Error(`Caminho/tipo protegido: ${path}`);
+    || /\\.(ya?ml|json|lock)$/i.test(path)) throw new Error(`Caminho/tipo protegido: ${path}`);
   if (seen.has(path)) throw new Error(`Arquivo duplicado na resposta: ${path}`);
   seen.add(path);
   total += Buffer.byteLength(file.content, "utf8");
@@ -110,8 +110,6 @@ execFileSync("git", ["add", "--", ...changed]);
 execFileSync("git", ["commit", "-m", `feat(game): ${result.title.slice(0, 65)}`]);
 execFileSync("git", ["push", "origin", slug]);
 
-// O rótulo permite que o avaliador reconheça a proposta, mas não substitui CI,
-// aprovação independente nem qualquer outra regra de segurança.
 try {
   execFileSync("gh", ["label", "create", "agent-pr", "--color", "1D76DB", "--description", "PR criada por agente autorizado"], { stdio: "ignore" });
 } catch {
@@ -123,7 +121,7 @@ const body = [
   "## Proposta do agente de engenharia", "", result.summary, "",
   "### Arquivos", ...changed.map((path) => `- \`${path}\``), "",
   "### Segurança e validação",
-  "- Gerada por IA com escopo limitado a código de jogo e documentação.",
+  "- Gerada por IA com escopo limitado a código de jogo e documentação comum.",
   "- Esta PR não recebe permissão de merge ou deploy.",
   "- CI obrigatório deve validar o SHA exato antes de qualquer integração.",
   "- Mudanças comuns só podem ser integradas após CI/checks verdes e proteções satisfeitas, sem revisão humana rotineira.",
