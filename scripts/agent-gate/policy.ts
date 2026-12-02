@@ -11,7 +11,14 @@ export interface GateFile {
   previousFilename?: string;
 }
 export interface GateReview { login: string; state: string; association: string; }
-export interface GateCheck { name: string; status: string; conclusion: string | null; headSha: string; }
+export interface GateCheck {
+  name: string;
+  status: string;
+  conclusion: string | null;
+  headSha: string;
+  /** True only when trusted collector verified the workflow event and conditional skip reason. */
+  skipAuthorized?: boolean;
+}
 
 export interface GateInput {
   labels: string[];
@@ -122,7 +129,7 @@ export function evaluateGate(input: GateInput, config: GateConfig = DEFAULT_GATE
     }
     if (check.status !== 'completed') reasons.push(`Check ainda em andamento: ${check.name}`);
     else if (check.conclusion === 'success') continue;
-    else if (check.conclusion === 'skipped' && config.allowedSkipped.includes(check.name)) continue;
+    else if (check.conclusion === 'skipped' && config.allowedSkipped.includes(check.name) && check.skipAuthorized === true) continue;
     else reasons.push(`Check não aprovado: ${check.name} (${check.conclusion ?? 'sem conclusão'})`);
   }
   if (input.mergedToday >= config.maxPerDay) reasons.push(`Teto diário de ${config.maxPerDay} PRs de agentes atingido.`);
