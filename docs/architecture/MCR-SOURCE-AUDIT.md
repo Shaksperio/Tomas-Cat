@@ -35,14 +35,17 @@ O workflow `Extract MCR source documents` produziu o artefato `mcr-extracted-tex
 
 - A apresentação descreve um multiverso cíclico com gravidade atrativa e repulsiva, reciclagem e Super Buracos Brancos como origem de universos-filhos. O próprio prefácio caracteriza a obra como hipótese autoral e especulativa, não como verdade científica reconhecida.
 - A seção **6.5 — Integração com o Modelo do Multiverso Cíclico Repulsivo (MCR)** relaciona ERP, Universos-Fonte e Super Buracos Brancos a um espaço de configurações finito associado à proposta de Hawking. Também descreve diversidade por variações paramétricas finitas e heranças gravitacionais/energéticas/estruturais.
-- Referências: seção 6.5 e trechos introdutórios da obra. O extrator DOCX não preservou número de página; as referências devem permanecer por seção até conferência no arquivo original.
+- **Capítulo 25 — Super Blast: O Evento Primordial do Universo-Fonte** trata o Super Blast inaugural como possibilidade opcional: distingue Super Blast, ERP cíclica e Big Bang local; apresenta cenários com e sem Super Blast inaugural; e afirma que a MCR básica permanece agnóstica e não depende desse evento para funcionar. Isso não equivale à função cíclica e obrigatória do Super Blast apresentada posteriormente no Upgrade 3.
+- Referências: seção 6.5 e capítulo 25 (incluindo subseções 25.2–25.8) e trechos introdutórios da obra. O extrator DOCX não preservou número de página; as referências devem permanecer por seção até conferência no arquivo original.
 
 ### 3.3 MCR Upgrade 3
 
 - **Sete fases causais:** páginas extraídas 13–16 enumeram Fase 0 (plano axiomático atemporal), Fase I (falha do sistema B e correção para B'), Fase II (estruturação universal), Fase III (reciclagem/transmutação), Fase IV (limiar/contração), Fase V (Super Blast) e Fase VI (geração e continuidade).
 - **Geração ternária:** página extraída 13 descreve o sistema B original como binário, com dois Super Blasts gêmeos sem vetor de assimetria, levando a colisão. A correção B' institui Geração de Trios Cíclicos (GTC).
 - **Estrutura de três universos:** páginas extraídas 14–16 descrevem Big Bang Ternário com três Centros de Estruturação Primordial em configuração triangular e, na Fase VI, divisão da energia do SB em três Universos-Filhos (U1, U2, U3) ao longo do Vetor de Assimetria, com trajetórias designadas e passagem pela Matriz de Separação.
-- **Papéis axiomáticos:** páginas extraídas 13–16 atribuem ao A a sustentação atemporal e correção do sistema; ao M' a dinâmica cíclica/ativação repulsiva; e ao B' a regra de GTC e a assimetria protetora. Seções posteriores do documento detalham estes papéis.
+- **Papéis axiomáticos:** páginas extraídas 13–18 atribuem ao A a sustentação atemporal e correção do sistema; ao M' a dinâmica cíclica/ativação repulsiva; e ao B' a regra de GTC e a assimetria protetora. Seções posteriores do documento detalham estes papéis.
+- **Distinção entre GTC e BBT:** a página 18 define GTC como a divisão do SB em três Universos-Filhos (U1, U2, U3). Já as páginas 14 e 127 descrevem o BBT como o nascimento de um único universo com três Centros de Estruturação Primordial (CEPs). A página 127 explicita que o BBT cria um único Universo-Filho U por meio de três focos de injeção. A relação hierárquica entre o evento multiversal GTC e a estrutura interna de cada universo-filho precisa ser fixada; não tratar os três CEPs como sinônimo dos três universos-filhos.
+- **Nomenclatura do Meta-Axioma:** o texto alterna M' como Meta-Axioma e M' como Meta-Axioma Corrigido em seções posteriores (por exemplo, páginas 17 e 128–132). Confirmar se a correção é apenas atualização de nomenclatura ou se há distinção formal entre M e M'.
 - **Limite da evidência:** a descrição é conceitual e estrutural. O texto consultado não fornece, nesses trechos, coordenadas numéricas, ângulos, distâncias, velocidades, distribuição probabilística ou uma métrica espacial operacional para posicionar U1/U2/U3.
 
 ## 4. Diferenças entre versões e questões ainda abertas
@@ -50,8 +53,11 @@ O workflow `Extract MCR source documents` produziu o artefato `mcr-extracted-tex
 1. **Evolução do modelo:** a Cosmovisão resume A e M' e menciona equilíbrio triádico derivado; o Upgrade 3 explicita a correção do sistema B binário para B' e a GTC. A documentação do jogo deve representar essa evolução sem projetar retrospectivamente B' sobre versões anteriores.
 2. **Escopo do ternário:** o Upgrade 3 associa GTC à Fase VI do ciclo descrito. Não está demonstrado que toda geração local de sistemas estelares, planetas ou luas tenha natureza ternária. A GTC é uma regra cosmológica de universo-filho, não um algoritmo para triplicar objetos do jogo.
 3. **Geometria:** configuração triangular e Vetor de Assimetria estão nomeados; ainda faltam parâmetros e uma definição geométrica quantitativa validada. Não escolher coordenadas físicas, ângulos ou distâncias arbitrárias.
-4. **Espaço de configurações finito:** a 2ª edição relaciona o MCR ao espaço finito de configurações de Hawking; falta determinar com precisão como isso se combina com a linguagem de ciclos eternos e com a GTC do Upgrade 3.
-5. **Equações:** a Cosmovisão contém fórmulas e parâmetros associados a Einstein–Cartan. Esta triagem não verificou consistência algébrica, unidades, condições de contorno nem compatibilidade entre versões. Não converter valores em constantes do jogo.
+4. **Super Blast inaugural versus Super Blast cíclico:** a 2ª edição (capítulo 25) apresenta o evento inaugural como opcional e mantém a MCR básica agnóstica; o Upgrade 3 coloca o SB na Fase V de cada ciclo e o conecta à GTC na Fase VI. Isso pode representar evolução deliberada do modelo, mas o cânone do jogo precisa declarar explicitamente qual versão rege a cosmologia jogável e se o SB inaugural é distinto dos SBs recorrentes.
+5. **GTC versus BBT:** GTC descreve três universos-filhos; BBT descreve um universo-filho com três CEPs. A hipótese de que cada um dos três universos-filhos tenha sua própria estrutura interna de três CEPs é uma possível leitura hierárquica, mas não deve ser adotada sem confirmação textual/autoral.
+6. **Notação M/M' e B/B':** o Upgrade 3 descreve a emanação inicial de M e B, a falha de B e a correção para B'; depois atribui ao M' a operação do ciclo, mas em trechos posteriores chama M' de Meta-Axioma Corrigido. Falta uma tabela canônica de estados, nomes, símbolos e momento de transição.
+7. **Espaço de configurações finito:** a 2ª edição relaciona o MCR ao espaço finito de configurações de Hawking; falta determinar com precisão como isso se combina com a linguagem de ciclos eternos e com a GTC do Upgrade 3.
+8. **Equações:** a Cosmovisão contém fórmulas e parâmetros associados a Einstein–Cartan. Esta triagem não verificou consistência algébrica, unidades, condições de contorno nem compatibilidade entre versões. Não converter valores em constantes do jogo.
 6. **Terminologia:** Super Blast, Explosão Repulsiva Primordial, Super Buraco Branco Cósmico, Universos-Fonte e Universos-Filhos devem ter definições canônicas e relações versionadas antes de entrarem no catálogo/runtime.
 
 ## 5. Consequências de engenharia para Tomas Vagabundo
@@ -75,11 +81,15 @@ O workflow `Extract MCR source documents` produziu o artefato `mcr-extracted-tex
 | MCR-06 | Espaço de configurações finito e heranças entre universos | M.C.R 2ª edição, seção 6.5 | Texto localizado; relação exata com GTC ainda aberta | Não assumir cardinalidade ou algoritmo de seleção |
 | MCR-07 | Sete fases causais (0–VI) | Upgrade 3, páginas extraídas 13–16 | Texto explícito | Máquina de estados conceitual candidata; validar transições completas |
 | MCR-08 | Distribuição espacial de galáxias/sistemas dentro de cada universo | Nenhuma regra quantitativa localizada nos trechos auditados | Não especificado | Pode ser design procedural independente, com rótulo de abstração |
+| MCR-09 | Super Blast inaugural opcional na 2ª edição versus SB cíclico obrigatório no Upgrade 3 | M.C.R 2ª edição, cap. 25, subseções 25.2–25.8; Upgrade 3, páginas extraídas 15–16 | Evolução entre versões identificada; cânone do jogo ainda não decidido | Versionar a regra; não fundir os dois sentidos silenciosamente |
+| MCR-10 | GTC com três universos-filhos versus BBT com um universo-filho e três CEPs | Upgrade 3, páginas extraídas 14, 18 e 127 | Ambiguidade hierárquica localizada | Modelar GTC e BBT como conceitos distintos até confirmação da relação |
+| MCR-11 | M/M' e B/B' e status de correção | Upgrade 3, páginas extraídas 13, 17 e 128–132 | Notação parcialmente ambígua | Criar glossário versionado antes de codificar axiomas |
 
 ## 7. Próxima etapa
 
 1. Conferir visualmente as páginas citadas nos PDFs, especialmente equações e diagramas.
 2. Ler integralmente as seções axiomáticas e de GTC do Upgrade 3 e cruzar com os capítulos correspondentes da 2ª edição.
-3. Fechar um glossário canônico e uma matriz de decisões aprovada.
-4. Especificar separadamente: (a) grafo causal de universos, (b) geometria/endereçamento multiversal, (c) geração procedural interna de galáxias e sistemas.
-5. Só então criar contratos de coordenadas e distribuição. Até lá, não inserir leis físicas MCR inventadas no código.
+3. Solicitar/registrar decisão autoral sobre: SB inaugural opcional versus SB cíclico; relação GTC/BBT; e notação M/M'/B/B'.
+4. Fechar um glossário canônico e uma matriz de decisões aprovada.
+5. Especificar separadamente: (a) grafo causal de universos, (b) geometria/endereçamento multiversal, (c) geração procedural interna de galáxias e sistemas.
+6. Só então criar contratos de coordenadas e distribuição. Até lá, não inserir leis físicas MCR inventadas no código.
