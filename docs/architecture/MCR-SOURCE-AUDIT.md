@@ -13,7 +13,7 @@ O texto abaixo foi lido a partir do artefato de extração do GitHub Actions. Co
 
 ## 2. Fontes e artefato efetivamente inspecionados
 
-A árvore Git recursiva da branch `codex/mcr-document-extraction`, conferida no commit `b9a07e43b0121443e752ec0a963aa766aabccefa`, contém os dois PDFs abaixo. **O DOCX da 2ª edição não aparece nessa árvore**, embora o artefato de extração anterior contenha seu texto extraído; portanto, a auditoria textual dessa edição não equivale a uma inspeção do arquivo original e sua conferência visual permanece pendente.
+A árvore Git recursiva da branch `codex/mcr-document-extraction`, conferida no commit `b9a07e43b0121443e752ec0a963aa766aabccefa`, contém os dois PDFs abaixo. **O DOCX da 2ª edição não aparece naquela branch de extração**, mas uma verificação posterior da árvore de `main` confirmou que o original está versionado em `docs/M.C.R (2° Edição).docx` (blob `2b6c716a0443c77315758c255fb3fa0e1a06a2f0`, 6.925.424 bytes); ele também aparece na branch `codex/mcr-cosmology-master-plan`. Portanto, não é necessário solicitar novamente o arquivo: a auditoria textual anterior continua baseada no artefato extraído, e a conferência visual do DOCX original ainda precisa ser executada.
 
 | Fonte | Evidência disponível | Observação |
 |---|---|---|
