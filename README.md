@@ -1,8 +1,12 @@
 # Tomas Vagabundo
 
-> **Para IAs e colaboradores:** o roteiro completo, as decisões de arquitetura e o estado atual do código estão em [`AGENTS.md`](./AGENTS.md).
+> **Para IAs e colaboradores:** antes de qualquer trabalho, leia [`AGENTS.md`](./AGENTS.md), [`docs/TASK-BOARD.md`](./docs/TASK-BOARD.md) e o [Plano Mestre MCR e de Expansão](./docs/architecture/MCR-COSMOLOGY-MASTER-PLAN.md). O plano mestre reúne o cânone Mundo Virtual, Cowila/Axioma Alfa, a base MCR e o roteiro de expansão espacial inspirado em No Man's Sky (sem copiar sua propriedade intelectual).
 
 Jogo 3D de exploração e sobrevivência felina, desenvolvido originalmente no **Google AI Studio** e versionado neste repositório.
+
+## Plano mestre e continuidade entre IAs
+
+O documento [MCR-COSMOLOGY-MASTER-PLAN.md](./docs/architecture/MCR-COSMOLOGY-MASTER-PLAN.md) é a referência central para a visão de longo prazo, fases, critérios de aceite, arquitetura procedural, exploração planetária/espacial, ecossistemas, nave, bases, civilizações, persistência, Cowila e governança. Ele deve ser lido em conjunto com `AGENTS.md` e `docs/TASK-BOARD.md`; não substitui as regras de reservas e coordenação. A direção narrativa vigente é Mundo Virtual, sem a antiga identidade Matrix. No Man's Sky serve apenas como referência de escopo e gênero.
 
 ## Tecnologias
 
