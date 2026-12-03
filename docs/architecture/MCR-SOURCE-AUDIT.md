@@ -28,8 +28,9 @@ O workflow `Extract MCR source documents` produziu o artefato `mcr-extracted-tex
 ### 3.1 Cosmovisão MCR
 
 - **Ciclo e mecanismo de bounce:** a apresentação e o resumo das seções descrevem contração, bounce repulsivo, expansão acelerada e retorno à contração. O texto associa o mecanismo repulsivo à torsão/spin fermiônico no enquadramento Einstein–Cartan. Referência: `Cosmovisão MCR.pdf`, páginas extraídas 19–22 (seções de introdução, fundamentos matemáticos, axiomas e equações modificadas).
-- **Alfa-Axioma e Meta-Axioma:** o resumo dos axiomas apresenta A como imperatividade da existência eterna e M' como reciclagem perpétua. Também menciona arquitetura de equilíbrio triádico como axioma derivado. Referência: página extraída 20.
-- **Atenção à interpretação:** nessa apresentação, “equilíbrio triádico” não basta para provar que todo evento de renascimento divide um universo em exatamente três universos-filhos. Essa regra aparece explicitamente e com mais detalhe no Upgrade 3, não deve ser inferida apenas do resumo da Cosmovisão.
+- **Alfa-Axioma e Meta-Axioma:** o resumo dos axiomas apresenta A como imperatividade da existência eterna e M' como reciclagem perpétua. Também menciona arquitetura de equilíbrio triádico como axioma derivado, descrita como três setores equilibrados. Referência: página extraída 20.
+- **Equações reproduzidas na síntese:** na página extraída 20 aparecem as equações modificadas \((\dot a/a)^2 = (8\pi G/3)\rho - kc^2/a^2 - (\alpha n^2)/3\) e \(\ddot a/a = -(4\pi G/3)(\rho+3p/c^2)+\beta n^2\). A página 21 associa o equilíbrio triádico a uma função de Lyapunov decrescente e a ciclos quase-periódicos. Esta auditoria apenas transcreve o que aparece no texto extraído; não valida dimensões, definições de \(\alpha\), \(\beta\), \(n\), condições iniciais ou a prova matemática.
+- **Atenção à interpretação:** “três setores equilibrados” e “equilíbrio triádico” não bastam para provar que todo evento de renascimento divide um universo em exatamente três universos-filhos. A identidade dos setores e sua relação com a GTC aparecem de modo mais explícito no Upgrade 3 e ainda precisam ser conciliadas.
 
 ### 3.2 M.C.R (2° Edição)
 
@@ -92,7 +93,8 @@ Este glossário registra o vocabulário das fontes, não declara que os mecanism
 
 | ID | Conceito | Fonte/localização | Estado | Decisão técnica |
 |---|---|---|---|---|
-| MCR-01 | Contração → bounce repulsivo → expansão | Cosmovisão, páginas extraídas 19–22 | Texto localizado; fórmulas não auditadas | Não codificar constantes físicas ainda |
+| MCR-01 | Contração → bounce repulsivo → expansão | Cosmovisão, páginas extraídas 19–22 | Texto localizado; fórmulas transcritas, não auditadas | Não codificar constantes físicas ainda |
+| MCR-01a | Equações modificadas de Friedmann com termos de torsão \(\alpha n^2\) e \(\beta n^2\) | Cosmovisão, página extraída 20 | Equações localizadas na síntese; unidades e derivação pendentes | Preservar símbolos como texto de fonte; não atribuir valores nem converter em constantes do jogo |
 | MCR-02 | A como sustentação da existência; M' como reciclagem perpétua | Cosmovisão, página extraída 20 | Texto localizado | Registrar como conceitos axiomáticos versionados |
 | MCR-03 | Sistema B binário falha por colisão; B' corrige com GTC | Upgrade 3, página extraída 13 | Texto explícito | Modelar evolução B → B' como história causal |
 | MCR-04 | Três CEPs em configuração triangular | Upgrade 3, página extraída 14 | Texto explícito, sem parâmetros geométricos | Restrição qualitativa; coordenadas pendentes |
