@@ -61,6 +61,24 @@ O workflow `Extract MCR source documents` produziu o artefato `mcr-extracted-tex
 8. **Equações:** a Cosmovisão contém fórmulas e parâmetros associados a Einstein–Cartan. Esta triagem não verificou consistência algébrica, unidades, condições de contorno nem compatibilidade entre versões. Não converter valores em constantes do jogo.
 9. **Terminologia:** Super Blast, Explosão Repulsiva Primordial, Super Buraco Branco Cósmico, Universos-Fonte e Universos-Filhos devem ter definições canônicas e relações versionadas antes de entrarem no catálogo/runtime.
 
+### 4.1 Glossário comparativo preliminar
+
+| Termo | Sentido encontrado | Fonte/estado |
+|---|---|---|
+| **A — Alfa-Axioma** | Potencial puro/sustentação atemporal; intervém para corrigir a falha do sistema B | Upgrade 3, páginas extraídas 13 e 17; não localizado pelo nome na extração da 2ª edição |
+| **M / M' — Meta-Axioma** | M aparece como princípio original; M' rege dinâmica e reciclagem cíclica e aciona a inversão repulsiva | Upgrade 3, páginas extraídas 13, 17 e 128–132; uso de “corrigido” para M' precisa ser confirmado |
+| **B / B' — Beta-Axioma** | B é o sistema binário inicial; B' é a lei corrigida que impõe GTC e vetor de assimetria | Upgrade 3, páginas extraídas 13 e 17; não localizado pelo nome na extração da 2ª edição |
+| **VE — Vazio Eterno** | Resultado da colisão dos dois SBs no sistema B primitivo; gatilho para intervenção de A | Upgrade 3, página extraída 13 |
+| **SB — Super Blast** | 2ª edição: possível evento inaugural único; Upgrade 3: evento recorrente após o colapso do universo | Evolução semântica entre versões; não consolidar em uma única definição sem decisão autoral |
+| **ERP — Explosão Repulsiva Primordial** | 2ª edição: ejeção cíclica distinta do SB inaugural; Upgrade 3: o próprio SB é descrito como ERP | M.C.R 2ª edição, cap. 25; Upgrade 3, páginas extraídas 15 e 18 |
+| **SBBC — Super Buraco Branco Cósmico** | Estado/objeto de colapso crítico que, ao atingir o limiar indicado, se transmuta no SB | Upgrade 3, páginas extraídas 15 e 132; confirmar compatibilidade com a terminologia da 2ª edição |
+| **GTC — Geração de Trios Cíclicos** | Evento/regra que gera três Universos-Filhos U1, U2 e U3 com trajetórias assimétricas | Upgrade 3, páginas extraídas 16 e 18 |
+| **BBT — Big Bang Ternário** | Nascimento de um Universo-Filho por três focos/CEPs internos | Upgrade 3, páginas extraídas 14 e 127; distinto de GTC até confirmação de hierarquia |
+| **CEP — Centro de Estruturação Primordial** | Um dos três focos que organizam a estrutura inicial dentro de um Universo-Filho | Upgrade 3, páginas extraídas 14 e 127 |
+| **Matriz de Separação** | Buffer/domínio de não-espaço-tempo que mantém separados os universos-filhos | Upgrade 3, páginas extraídas 18 e 125–126 |
+
+Este glossário registra o vocabulário das fontes, não declara que os mecanismos sejam fenômenos físicos demonstrados nem fecha as ambiguidades entre versões.
+
 ## 5. Consequências de engenharia para Tomas Vagabundo
 
 - O modelo de dados deve separar **cosmologia multiversal** (universos-filhos e relações causais) de **estrutura interna de um universo** (galáxias, sistemas, estrelas, planetas e luas).
