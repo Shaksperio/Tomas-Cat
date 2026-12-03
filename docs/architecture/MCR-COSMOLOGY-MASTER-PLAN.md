@@ -519,3 +519,187 @@ A memória operacional deve apontar para documentos e versões no GitHub, não d
 - [pendente] Validar ponta a ponta: Cowila interpreta uma solicitação de expansão, decompõe em tarefas, delega a agentes, acompanha testes, reúne resultados e apresenta PRs revisáveis; nenhuma mudança é integrada sem os gates humanos definidos.
 
 **Critério de aceite:** Cowila consegue explicar de forma consistente a visão integral do jogo e suas fontes, localizar o estado real de cada módulo, propor um plano de execução coerente com dependências, delegar subtarefas aos agentes corretos, detectar conflitos/limites e apresentar resultados verificáveis. A capacidade só é considerada operacional após prova integrada no runtime e no fluxo de engenharia; a presença deste texto, isoladamente, não comprova implementação.
+
+
+---
+
+# 10. Plano Mestre de Expansão — Tomas Vagabundo (referência de escopo: No Man's Sky)
+
+> Esta seção transforma a visão espacial em um roteiro de produto e engenharia verificável. No Man's Sky é referência de amplitude sistêmica — exploração, geração procedural, viagem, ecossistemas e descoberta — nunca fonte para copiar conteúdo, interface, assets, nomes ou identidade. A narrativa, cosmologia e progressão permanecem próprias de Tomas Vagabundo e da MCR.
+
+## 10.1 Objetivo de produto
+
+Evoluir o jogo existente, sem substituí-lo, de uma experiência 3D de sobrevivência e sociedade para uma aventura espacial persistente em que Tomas possa:
+- partir da nave-base e explorar mundos com ecossistemas distintos;
+- mapear organismos e ambientes, coletar recursos e descobrir locais;
+- pilotar uma nave, pousar, decolar e viajar entre corpos celestes;
+- construir abrigos, postos científicos e bases persistentes;
+- encontrar ruínas, anomalias, estações e civilizações;
+- interagir com habitantes e sociedades autônomas;
+- participar de eventos cosmológicos inspirados nos ciclos MCR;
+- preservar descobertas e progresso entre sessões, com opção explícita de publicação de descobertas.
+
+**Princípio de entrega:** priorizar um ciclo vertical pequeno, completo e jogável antes de ampliar a quantidade de planetas, sistemas ou galáxias.
+
+## 10.2 Ponto de partida e limites confirmados
+
+A base atual documentada inclui React 19, TypeScript, Three.js, Vite, mundo 3D, sobrevivência, clima, ciclo temporal, água/natação, progressão, combate ATB e sistemas de sociedade/agentes. O catálogo de mundos/portais e os módulos de cosmologia não devem ser confundidos com um universo espacial completo já integrado.
+
+As PRs de abertura cinematográfica, contrato de continuidade, terreno procedural, identidade cosmológica e matemática procedural são fundações parciais. Antes de declarar qualquer sistema entregue, verificar código integrado na branch-alvo, testes, execução do Actions e validação visual/dispositivo quando aplicável. Documentação ou uma PR isolada não equivalem a funcionalidade jogável.
+
+A narrativa vigente é: Tomas chega do espaço em uma nave a um planeta inicialmente inabitável; Cowila é a inteligência da nave e do sistema; Tomas é um explorador híbrido/androide que pode mapear organismos e assumir formas orgânicas. Após o primeiro contato com um organismo felino nativo, adota a forma de gato para explorar sem alarmar os habitantes. Não usar a antiga direção Matrix.
+
+## 10.3 Arquitetura-alvo em camadas
+
+1. **Fundação MCR e identidade:** cânone, fontes primárias, decisões autorais, IDs hierárquicos e sementes versionadas.
+2. **Geração cosmológica:** multiverso, universos, galáxias, setores, sistemas, estrelas, planetas e luas; geração hierárquica sob demanda.
+3. **Mundo planetário:** terreno esférico, gravidade, atmosfera, clima, água, biomas, recursos, colisão, streaming e LOD.
+4. **Ecossistemas:** flora, fauna, organismos mapeáveis, nichos, cadeias alimentares, reprodução, adaptação e equilíbrio populacional.
+5. **Exploração e navegação:** nave-base, voo, órbita, pouso, decolagem, navegação entre corpos celestes e mapa estelar.
+6. **Sobrevivência e fabricação:** necessidades ambientais, coleta, análise, ferramentas, tecnologias, crafting e gestão de carga.
+7. **Construção e assentamentos:** módulos de abrigo, bases, energia, água, armazenamento, laboratórios, estações e cidades.
+8. **Civilizações e agentes:** personagens persistentes, relações, profissões, economia, diplomacia, tripulações e missões.
+9. **Cowila e governança:** uma única Cowila como Axioma Alfa/IA da nave e autoridade do cânone; agentes existentes como especialistas; propostas de IA validadas pelo motor determinístico.
+10. **Persistência e descoberta:** save do jogador, estado mutável do mundo, catálogo procedural e registro público separados; idempotência, migrações e histórico.
+11. **Apresentação:** CNG Enhanced progressivo e CNG Compatibility como caminho obrigatório para hardware limitado; interface acessível e controles móveis.
+12. **Validação e publicação:** testes unitários/contratuais, integração, desempenho, navegador real, Android, CI e gates humanos.
+
+## 10.4 Pipeline procedural canônico
+
+`Evento MCR → identidade/seed versionada → universo → galáxia → setor → sistema → estrela → planetas/luas → terreno/atmosfera → biomas/recursos → organismos → sociedades/locais → descoberta → persistência`
+
+Regras:
+- Identidade não depende do descobridor; a mesma identidade e versão do gerador reconstroem o mesmo conteúdo-base.
+- Gerar sob demanda, com streaming por proximidade e simulação abstrata distante; não materializar o multiverso inteiro.
+- Persistir apenas deltas relevantes sobre a base determinística (construções, alterações de terreno, recursos extraídos, eventos e descobertas).
+- Separar catálogo, descobertas públicas, descobertas privadas, save individual e cache de sessão.
+- Versionar geradores e migrações; nunca alterar silenciosamente um mundo já descoberto.
+- A geração ternária de universos-filhos ocorre somente no evento cosmológico MCR correspondente, nunca em cada geração local de planeta ou região.
+
+## 10.5 Fases de execução e critérios de aceite
+
+### Fase 0 — Auditoria e consolidação da fundação
+- [ ] Conferir AGENTS.md, quadro, plano MCR, matriz de rastreabilidade, código e PRs abertas.
+- [ ] Identificar o que está integrado, isolado em PR, apenas documentado ou ainda ausente.
+- [ ] Resolver conflitos de escopo/reservas entre tarefas antes de integrar módulos.
+- [ ] Atualizar documentação de contexto sem sobrescrever arquivos reservados.
+- **Aceite:** mapa verificável de dependências, reservas e estado real; nenhuma implementação duplicada.
+
+### Fase 1 — Cânone MCR e Axioma Alfa
+- [ ] Auditar as três fontes MCR originais e registrar referências verificáveis.
+- [ ] Separar texto original, interpretação ficcional, decisão de Tom e proposta técnica.
+- [ ] Consolidar Cowila como Axioma Alfa e mapear responsabilidades aos sistemas existentes.
+- [ ] Resolver a divergência histórica de AGENTS.md por coordenação com o responsável pela reserva.
+- **Aceite:** cânone rastreável e instruções consistentes para todas as IAs, sem criar uma segunda Cowila.
+
+### Fase 2 — Matemática e identidade procedural
+- [ ] Validar PRNG reproduzível, streams independentes e amostragem sem viés.
+- [ ] Validar IDs hierárquicos e derivação de seeds por domínio.
+- [ ] Definir contratos de versão, migração e compatibilidade de geradores.
+- [ ] Testar reprodutibilidade entre sessões e ambientes.
+- **Aceite:** mesmos IDs, seeds e versões produzem os mesmos resultados; testes de propriedades e regressão aprovados.
+
+### Fase 3 — Multiverso e galáxias endereçáveis
+- [ ] Definir contratos de universo, galáxia, setor, sistema, estrela, planeta e lua.
+- [ ] Implementar navegação lógica e geração sob demanda.
+- [ ] Aplicar a regra ternária apenas ao evento MCR previsto.
+- [ ] Criar mapa estelar inicial com pontos de interesse determinísticos.
+- **Aceite:** navegar e reconstruir identidades sem gerar todo o universo; IDs estáveis e testes de hierarquia aprovados.
+
+### Fase 4 — Primeiro planeta realmente jogável
+- [ ] Integrar o terreno esférico ao runtime, câmera, movimento e colisão.
+- [ ] Implementar atmosfera, céu, gravidade, clima, água e transições de superfície.
+- [ ] Criar biomas, recursos e pontos de interesse com distribuição determinística.
+- [ ] Garantir streaming, LOD e desempenho móvel.
+- **Aceite:** planeta explorável em navegador e Android, sem quedas críticas, com colisão e salvamento consistentes.
+
+### Fase 5 — Primeiro ciclo vertical narrativo
+- [ ] Pouso cinematográfico e ponto inicial persistente na nave.
+- [ ] Saída da nave e exploração do entorno.
+- [ ] Primeiro contato com organismo nativo e confronto quando adequado à narrativa.
+- [ ] Scanner/mapeamento do organismo, registro da descoberta e desbloqueio da forma orgânica.
+- [ ] Retorno à nave, persistência e restauração exata do progresso.
+- **Aceite:** novo jogador consegue completar o ciclo ponta a ponta, sair/recarregar e continuar sem perder estado; validar visualmente em navegador real e dispositivo móvel.
+
+### Fase 6 — Ecossistemas, recursos e sobrevivência planetária
+- [ ] Gerar fauna/flora por nichos e regras determinísticas.
+- [ ] Implementar análise, catalogação, coleta, recursos e crafting.
+- [ ] Adicionar perigos ambientais, abrigo e ferramentas adequadas ao planeta.
+- [ ] Simular populações distantes em passos abstratos.
+- **Aceite:** ecossistema coerente, interações reproduzíveis e custo computacional controlado.
+
+### Fase 7 — Nave, viagem e expansão de exploração
+- [ ] Tornar a nave-base pilotável com energia, combustível, carga e reparos.
+- [ ] Implementar voo atmosférico, órbita, pouso e decolagem.
+- [ ] Permitir viagem entre planetas e luas do mesmo sistema.
+- [ ] Acrescentar estações, ruínas, anomalias e missões de exploração.
+- **Aceite:** viagem completa entre dois corpos celestes, com navegação, transições e estado persistente.
+
+### Fase 8 — Bases, tecnologia e assentamentos
+- [ ] Construir módulos de abrigo, energia, água, armazenamento e laboratório.
+- [ ] Persistir construções e alterações de terreno como deltas.
+- [ ] Introduzir fabricação, pesquisa e progressão tecnológica.
+- [ ] Validar conflitos de construção, limites e recuperação após falha.
+- **Aceite:** base pode ser construída, salva, restaurada e visitada novamente sem duplicações.
+
+### Fase 9 — Civilizações, tripulações e sociedades autônomas
+- [ ] Expandir sociedades existentes para assentamentos e locais planetários.
+- [ ] Integrar profissões, economia, relações, diplomacia e missões.
+- [ ] Permitir tripulações/agentes operarem naves e postos por comandos de alto nível.
+- [ ] Manter motor determinístico como autoridade para física, combate, recursos e persistência.
+- **Aceite:** sociedades mantêm rotinas e estado coerente; fallback determinístico funciona sem provedor generativo.
+
+### Fase 10 — Descobertas compartilhadas e persistência
+- [ ] Separar save privado, catálogo procedural, estado mutável e registro público.
+- [ ] Implementar publicação voluntária de descobertas privadas.
+- [ ] Validar autoria, idempotência, concorrência, moderação e migrações.
+- [ ] Testar em contas e dispositivos diferentes antes de habilitar compartilhamento.
+- **Aceite:** descoberta privada não vaza; publicação promove o mesmo ID e não cria planeta duplicado.
+
+### Fase 11 — Eventos cosmológicos MCR e multiverso
+- [ ] Traduzir ciclos MCR em eventos raros, comunicáveis e testáveis.
+- [ ] Preservar herança causal, transformação e histórico de ciclos.
+- [ ] Implementar o evento de geração ternária de universos-filhos conforme fonte e cânone validados.
+- [ ] Projetar sinais, alertas, abrigo e consequências jogáveis para eventos extremos.
+- **Aceite:** eventos não destroem saves arbitrariamente; causalidade e histórico podem ser reconstruídos.
+
+### Fase 12 — CNG, otimização e publicação
+- [ ] Manter Compatibility funcional em dispositivos antigos.
+- [ ] Evoluir Enhanced por capacidades reais, sem exigir IA ou hardware específico.
+- [ ] Medir FPS, memória, tempo de carregamento, rede e estabilidade em Android e desktop.
+- [ ] Executar suíte completa, testes de regressão, validação visual e health check do Pages.
+- **Aceite:** experiência estável em perfis de hardware definidos, CI verde e publicação explicitamente autorizada.
+
+## 10.6 Marcos de produto
+
+| Marco | Resultado observável |
+|---|---|
+| A — Primeiro contato | Pouso, saída da nave, exploração e primeiro organismo mapeado |
+| B — Planeta vivo | Biomas, fauna/flora, recursos, clima e sobrevivência integrados |
+| C — Nave funcional | Voo, órbita, pouso, decolagem e retorno |
+| D — Segundo mundo | Viagem e exploração de outro planeta com identidade própria |
+| E — Sistema estelar | Mapa, múltiplos corpos, estações e pontos de interesse |
+| F — Base persistente | Construção, armazenamento, energia e restauração |
+| G — Civilização | Habitantes, profissões, economia, relações e missões |
+| H — Descoberta compartilhada | Publicação voluntária e catálogo público íntegro |
+| I — Galáxia expansível | Geração hierárquica, streaming e navegação em escala |
+| J — Ciclos MCR | Eventos cosmológicos e universos-filhos conforme o cânone |
+
+## 10.7 Governança de desenvolvimento
+
+- O plano mestre e o quadro de tarefas são a fonte de coordenação; cada implementação exige tarefa, dono, branch e arquivos reservados.
+- Antes de editar, ler AGENTS.md, docs/TASK-BOARD.md e este plano; depois, atualizar estados e evidências.
+- Não editar arquivos ou trechos reservados por outra IA sem autorização humana registrada.
+- Agentes podem produzir branches e PRs; não fazer merge, publicar no Pages ou executar ações irreversíveis sem autorização humana.
+- Uma PR documental, um teste isolado ou um módulo procedural não deve ser descrito como sistema jogável integrado.
+- Toda fase precisa de critérios objetivos, testes automatizados e validação visual/dispositivo quando aplicável.
+- Prioridade imediata de produto: concluir o ciclo vertical do Marco A antes de ampliar a escala do universo.
+- A ordem acima complementa as fases cosmológicas 0–9 deste documento; os dois roteiros devem ser lidos em conjunto. Dependências técnicas podem exigir trabalho paralelo em branches isoladas, sem inverter a ordem de aceite do produto.
+
+## 10.8 Próxima sequência operacional
+
+1. Consolidar e revisar a documentação MCR e a auditoria das fontes.
+2. Fechar contratos matemáticos e de identidade procedural.
+3. Coordenar as PRs de abertura e Planeta 001 com os responsáveis pelos arquivos de runtime.
+4. Integrar o Marco A ponta a ponta e validá-lo no navegador e em Android.
+5. Expandir planeta, ecossistema, nave e persistência somente após os critérios anteriores.
