@@ -32,6 +32,15 @@ O workflow `Extract MCR source documents` produziu o artefato `mcr-extracted-tex
 - **Equações reproduzidas na síntese:** na página extraída 20 aparecem as equações modificadas \((\dot a/a)^2 = (8\pi G/3)\rho - kc^2/a^2 - (\alpha n^2)/3\) e \(\ddot a/a = -(4\pi G/3)(\rho+3p/c^2)+\beta n^2\). A página 21 associa o equilíbrio triádico a uma função de Lyapunov decrescente e a ciclos quase-periódicos. Esta auditoria apenas transcreve o que aparece no texto extraído; não valida dimensões, definições de \(\alpha\), \(\beta\), \(n\), condições iniciais ou a prova matemática.
 - **Atenção à interpretação:** “três setores equilibrados” e “equilíbrio triádico” não bastam para provar que todo evento de renascimento divide um universo em exatamente três universos-filhos. A identidade dos setores e sua relação com a GTC aparecem de modo mais explícito no Upgrade 3 e ainda precisam ser conciliadas.
 
+#### 3.1.1 Conciliação algébrica pendente dentro da própria Cosmovisão
+
+Além da síntese das páginas extraídas 20–21, as páginas 69–70 apresentam outra forma das equações:
+- \\(\\dot a^2+k = \\frac{1}{3\\kappa}(\\epsilon-\\alpha n^2)a^2\\);
+- \\(\\dot a^2+2a\\ddot a+k=-\\kappa(p+\\alpha n^2)a^2\\);
+- \\(\\kappa=8\\pi G\\) e \\(\\alpha=9/(16\\kappa)>0\\), seguidas por uma lei de conservação modificada e expressões para \\(a(T)\\), \\(T_{cr}\\) e \\(a_{cr}\\).
+
+A síntese da página 20 usa outra normalização/notação, incluindo \\(\\beta n^2\\) na equação de aceleração; já a página 70 descreve \\(\\alpha n^2\\) como pressão negativa efetiva. A extração textual, por si só, não demonstra a equivalência entre as apresentações nem resolve as convenções de sinal e as dimensões dos coeficientes. Isso deve ser tratado como uma pendência algébrica explícita, não como prova de erro ou equivalência. Nenhuma dessas expressões deve virar constante ou regra do motor antes da conciliação e conferência visual das fórmulas originais.
+
 ### 3.2 M.C.R (2° Edição)
 
 - A apresentação descreve um multiverso cíclico com gravidade atrativa e repulsiva, reciclagem e Super Buracos Brancos como origem de universos-filhos. O próprio prefácio caracteriza a obra como hipótese autoral e especulativa, não como verdade científica reconhecida.
@@ -106,6 +115,8 @@ Este glossário registra o vocabulário das fontes, não declara que os mecanism
 | MCR-10 | GTC com três universos-filhos versus BBT com um universo-filho e três CEPs | Upgrade 3, páginas extraídas 14, 18 e 127 | Ambiguidade hierárquica localizada | Modelar GTC e BBT como conceitos distintos até confirmação da relação |
 | MCR-11 | M/M' e B/B' e status de correção | Upgrade 3, páginas extraídas 13, 17 e 128–132 | Notação parcialmente ambígua | Criar glossário versionado antes de codificar axiomas |
 | MCR-12 | GTC, BBT, Vetor de Assimetria e Matriz de Separação não localizados na extração da 2ª edição | Busca textual no `M.C.R (2° Edição).md` extraído; conceitos explícitos no Upgrade 3 | Evolução conceitual provável; ausência limitada ao texto extraído | Tratar esses mecanismos como introduzidos/formalizados no Upgrade 3 até confirmação autoral
+| MCR-01b | Formas alternativas das equações de Friedmann, lei de conservação e solução em temperatura | Cosmovisão, páginas extraídas 20–21 e 69–70 | Notação, sinais, unidades e equivalência interna ainda não conciliados | Auditoria algébrica/dimensional antes de qualquer implementação |
+
 
 ## 7. Próxima etapa
 
