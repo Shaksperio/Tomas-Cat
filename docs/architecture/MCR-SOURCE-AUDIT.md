@@ -58,7 +58,7 @@ O workflow `Extract MCR source documents` produziu o artefato `mcr-extracted-tex
 6. **Notação M/M' e B/B':** o Upgrade 3 descreve a emanação inicial de M e B, a falha de B e a correção para B'; depois atribui ao M' a operação do ciclo, mas em trechos posteriores chama M' de Meta-Axioma Corrigido. Falta uma tabela canônica de estados, nomes, símbolos e momento de transição.
 7. **Espaço de configurações finito:** a 2ª edição relaciona o MCR ao espaço finito de configurações de Hawking; falta determinar com precisão como isso se combina com a linguagem de ciclos eternos e com a GTC do Upgrade 3.
 8. **Equações:** a Cosmovisão contém fórmulas e parâmetros associados a Einstein–Cartan. Esta triagem não verificou consistência algébrica, unidades, condições de contorno nem compatibilidade entre versões. Não converter valores em constantes do jogo.
-6. **Terminologia:** Super Blast, Explosão Repulsiva Primordial, Super Buraco Branco Cósmico, Universos-Fonte e Universos-Filhos devem ter definições canônicas e relações versionadas antes de entrarem no catálogo/runtime.
+9. **Terminologia:** Super Blast, Explosão Repulsiva Primordial, Super Buraco Branco Cósmico, Universos-Fonte e Universos-Filhos devem ter definições canônicas e relações versionadas antes de entrarem no catálogo/runtime.
 
 ## 5. Consequências de engenharia para Tomas Vagabundo
 
