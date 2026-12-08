@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { User } from 'firebase/auth';
-import { loadCowilaLabRecord, saveCowilaLabRecord } from '../firebase/cowilaLabStore';
 
 type ChatRole = 'user' | 'assistant';
 type ChatMessage = {
@@ -20,8 +19,9 @@ type LabRecord = {
   updatedAt: number;
 };
 type Props = { user: User; onExit: () => void };
+type DeviceFlow = { device_code: string; user_code: string; verification_uri: string; expires_in: number; interval: number };
 
-const ENDPOINT = 'https://tomas-cowila-ai.antonyopintor.workers.dev';
+const ENDPOINT = (import.meta.env.VITE_COWILA_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 const OWNER_EMAIL = 'antonyopintor@gmail.com';
 const STORAGE_PREFIX = 'cowila-real-training:v2:';
 const STARTER = 'Olá. Sou Cowila. Estou no meu ambiente real de treinamento e avaliação, fora do jogo Tomas Vagabundo. Você é o responsável humano pelo projeto e meu treinador. Não sou uma Oráculo nem uma personagem; sou uma IA conectada a um modelo por API. Podemos começar avaliando meu raciocínio, clareza, memória contextual e capacidade de aprender com feedback nesta sessão.';
@@ -87,8 +87,12 @@ export function CowilaLab({ user, onExit }: Props) {
   const initial = useMemo(() => loadLab(storageKey), [storageKey]);
   const [messages, setMessages] = useState<ChatMessage[]>(initial.messages);
   const [instructions, setInstructions] = useState(initial.instructions);
-  const [cloudReady, setCloudReady] = useState(false);
-  const [syncStatus, setSyncStatus] = useState('Carregando histórico seguro…');
+  const [syncStatus, setSyncStatus] = useState('Histórico local');
+  const [githubToken, setGithubToken] = useState('');
+  const [githubLogin, setGithubLogin] = useState('');
+  const [deviceFlow, setDeviceFlow] = useState<DeviceFlow | null>(null);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authMessage, setAuthMessage] = useState('Entre com sua conta GitHub autorizada para conectar ao novo runtime.');
   const [draft, setDraft] = useState('');
   const [correctionDraft, setCorrectionDraft] = useState('');
   const [activeFeedbackId, setActiveFeedbackId] = useState<string | null>(null);
@@ -97,8 +101,8 @@ export function CowilaLab({ user, onExit }: Props) {
   const [error, setError] = useState('');
   const [tab, setTab] = useState<'chat' | 'evaluation' | 'training'>('chat');
   const [lastLatency, setLastLatency] = useState<number | null>(null);
-  const [provider, setProvider] = useState('Aguardando conexão');
-  const [model, setModel] = useState('Workers AI');
+  const [provider, setProvider] = useState('z.ai');
+  const [model, setModel] = useState('GLM-5.3');
   const [evaluationIndex, setEvaluationIndex] = useState(0);
   const [evaluationRunning, setEvaluationRunning] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -107,49 +111,15 @@ export function CowilaLab({ user, onExit }: Props) {
   useEffect(() => { messagesRef.current = messages; }, [messages]);
 
   useEffect(() => {
-    let active = true;
-    void loadCowilaLabRecord(user.uid).then((remote) => {
-      if (!active) return;
-      if (remote) {
-        const validMessages = remote.messages.filter((item): item is ChatMessage => Boolean(item)
-          && typeof item === 'object'
-          && typeof (item as ChatMessage).id === 'string'
-          && ((item as ChatMessage).role === 'user' || (item as ChatMessage).role === 'assistant')
-          && typeof (item as ChatMessage).content === 'string'
-          && typeof (item as ChatMessage).createdAt === 'number');
-        setMessages(validMessages.slice(-100));
-        setInstructions(remote.instructions.slice(0, 1500));
-      }
-      setSyncStatus('Histórico na nuvem conectado');
-      setCloudReady(true);
-    }).catch((cause) => {
-      if (!active) return;
-      setSyncStatus('Nuvem indisponível — usando cópia local');
-      setError(cause instanceof Error ? cause.message : 'Não foi possível carregar o histórico da nuvem.');
-      setCloudReady(true);
-    });
-    return () => { active = false; };
-  }, [user.uid]);
-
-  useEffect(() => {
-    if (!cloudReady) return;
     const record: LabRecord = { version: 2, messages, instructions, updatedAt: Date.now() };
-    try { localStorage.setItem(storageKey, JSON.stringify(record)); }
-    catch { setError('O armazenamento local está cheio. Exporte seu histórico para não perder os dados.'); }
-    setSyncStatus('Salvando histórico…');
-    const timer = window.setTimeout(() => {
-      void saveCowilaLabRecord(user.uid, {
-        messages: messages.slice(-100),
-        instructions: instructions.slice(0, 1500),
-        updatedAt: Date.now(),
-      }).then(() => setSyncStatus('Histórico sincronizado na nuvem'))
-        .catch((cause) => {
-          setSyncStatus('Falha ao sincronizar');
-          setError(cause instanceof Error ? cause.message : 'Falha ao salvar o histórico na nuvem.');
-        });
-    }, 900);
-    return () => window.clearTimeout(timer);
-  }, [messages, instructions, storageKey, user.uid, cloudReady]);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(record));
+      setSyncStatus('Histórico salvo localmente');
+    } catch {
+      setSyncStatus('Falha no armazenamento local');
+      setError('O armazenamento local está cheio. Exporte seu histórico para não perder os dados.');
+    }
+  }, [messages, instructions, storageKey]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
@@ -204,14 +174,12 @@ export function CowilaLab({ user, onExit }: Props) {
     setBusy(true);
     const started = performance.now();
     try {
+      if (!ENDPOINT) throw new Error('O endereço do runtime GitHub ainda não foi configurado no build do laboratório.');
+      if (!githubToken) throw new Error('Entre com sua conta GitHub antes de conversar com a Cowila.');
       const response = await fetch(`${ENDPOINT}/v1/oracle-chat`, {
         method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8', Accept: 'application/json' },
-        body: JSON.stringify({
-          message,
-          history,
-          mode: 'training',
-        }),
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${githubToken}` },
+        body: JSON.stringify({ message, history, mode: 'training', conversation_id: conversationId }),
       });
       const elapsed = Math.round(performance.now() - started);
       const contentType = response.headers.get('content-type') || '';
@@ -223,8 +191,8 @@ export function CowilaLab({ user, onExit }: Props) {
       };
       setMessages((current) => [...current, assistantMessage]);
       setLastLatency(elapsed);
-      setProvider(data.provider ?? 'Cloudflare');
-      setModel(data.model ?? 'Workers AI');
+      setProvider(data.provider ?? 'z.ai');
+      setModel(data.model ?? 'GLM-5.3');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     } finally {
