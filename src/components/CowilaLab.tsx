@@ -191,7 +191,7 @@ export function CowilaLab({ user, onExit }: Props) {
       });
       const elapsed = Math.round(performance.now() - started);
       const contentType = response.headers.get('content-type') || '';
-      if (!contentType.includes('application/json')) throw new Error(`Resposta inesperada do Worker (HTTP ${response.status}).`);
+      if (!contentType.includes('application/json')) throw new Error(`Resposta inesperada do runtime GitHub (HTTP ${response.status}).`);
       const data = await response.json() as { reply?: string; error?: string; provider?: string; model?: string };
       if (!response.ok || typeof data.reply !== 'string') throw new Error(data.error || `Cowila não respondeu (HTTP ${response.status}).`);
       const assistantMessage: ChatMessage = {
@@ -331,7 +331,7 @@ export function CowilaLab({ user, onExit }: Props) {
           await new Promise((resolve) => window.setTimeout(resolve, 1_500));
         }
         await sendMessage(`[TESTE: ${evaluationCases[index].label}] ${evaluationCases[index].prompt}`);
-        // sendMessage owns busy state; sequential delay avoids hitting the Worker rate limit.
+        // sendMessage owns busy state; sequential delay avoids hitting the API rate limit.
         if (index < evaluationCases.length - 1) await new Promise((resolve) => window.setTimeout(resolve, 1_500));
       }
     } finally {
@@ -404,7 +404,7 @@ export function CowilaLab({ user, onExit }: Props) {
               <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
                 <div>
                   <h2 className="font-semibold">Conversa de teste</h2>
-                  <p className="text-[11px] text-slate-500">A conversa é enviada ao Worker Cloudflare em tempo real.</p>
+                  <p className="text-[11px] text-slate-500">A conversa é enviada ao runtime GitHub Codespaces em tempo real.</p>
                 </div>
                 <button onClick={clearSession} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-300 hover:bg-white/5">Nova sessão</button>
               </div>
@@ -455,7 +455,7 @@ export function CowilaLab({ user, onExit }: Props) {
               <div className="space-y-4 p-5">
                 <div>
                   <h2 className="text-lg font-semibold">Bateria de avaliação</h2>
-                  <p className="mt-1 text-sm text-slate-400">Testes exploratórios enviados ao mesmo Worker usado pela Oráculo no jogo. Revise as respostas no chat e marque-as com feedback.</p>
+                  <p className="mt-1 text-sm text-slate-400">Casos exploratórios enviados ao runtime independente do laboratório. Revise as respostas no chat e marque-as com feedback.</p>
                 </div>
                 <div className="space-y-2">
                   {evaluationCases.map((item, index) => (
@@ -470,7 +470,7 @@ export function CowilaLab({ user, onExit }: Props) {
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   <button disabled={evaluationRunning || busy} onClick={() => void runEvaluation()} className="rounded-xl bg-cyan-300 px-4 py-2.5 text-sm font-bold text-slate-950 disabled:opacity-40">{evaluationRunning ? `Executando ${evaluationIndex}/${evaluationCases.length}…` : 'Executar bateria de testes'}</button>
-                  <span className="text-xs text-slate-500">4 casos · 5 chamadas sequenciais · respeita o limite do Worker</span>
+                  <span className="text-xs text-slate-500">4 casos · 5 chamadas sequenciais · respeita o limite da API</span>
                 </div>
                 <p className="rounded-xl border border-amber-300/15 bg-amber-300/5 p-3 text-xs leading-5 text-amber-100/80">A avaliação é assistida: a interface registra as respostas e suas notas, mas não atribui uma nota automática de qualidade sem um avaliador independente.</p>
               </div>
@@ -498,7 +498,7 @@ export function CowilaLab({ user, onExit }: Props) {
                   <p className="mt-1 text-xs leading-5 text-slate-400">Gera JSONL com pergunta, resposta, avaliação, correção e instrução da sessão. Somente respostas marcadas manualmente como aprovadas entram como exemplos aprovados; ainda precisam de revisão, deduplicação e remoção de dados pessoais antes do SFT.</p>
                   <button onClick={() => downloadTrainingSet(messages, instructions)} className="mt-3 rounded-lg bg-cyan-300 px-4 py-2 text-sm font-bold text-slate-950">Exportar dataset JSONL</button>
                 </div>
-                <p className="text-xs text-slate-500">Histórico e feedback são sincronizados na nuvem pelo Firestore, isolados pelo UID Firebase, com cópia local neste navegador.</p>
+                <p className="text-xs text-slate-500">Histórico e feedback ficam no armazenamento local deste navegador; a memória SQLite do runtime só é usada após consentimento explícito.</p>
               </div>
             )}
           </section>
@@ -509,7 +509,7 @@ export function CowilaLab({ user, onExit }: Props) {
               <div className="mt-3 space-y-2 text-xs">
                 <div className="flex justify-between gap-2"><span className="text-slate-500">Provedor</span><span>{provider}</span></div>
                 <div className="flex justify-between gap-2"><span className="text-slate-500">Modelo reportado</span><span className="max-w-40 truncate text-right">{model}</span></div>
-                <div className="flex justify-between gap-2"><span className="text-slate-500">Endpoint</span><span>Workers AI · HTTPS</span></div>
+                <div className="flex justify-between gap-2"><span className="text-slate-500">Endpoint</span><span>GitHub Codespaces · GLM-5.3</span></div>
                 <div className="flex justify-between gap-2"><span className="text-slate-500">Última latência</span><span>{lastLatency === null ? '—' : `${lastLatency} ms`}</span></div>
               </div>
             </section>
@@ -529,7 +529,7 @@ export function CowilaLab({ user, onExit }: Props) {
             </section>
           </aside>
         </div>
-        <footer className="pt-4 text-center text-[10px] text-slate-600">Cowila Lab v1 · Histórico Firestore + cópia local · Inferência na Cloudflare · Sem alteração automática de pesos</footer>
+        <footer className="pt-4 text-center text-[10px] text-slate-600">Cowila Lab v2 · Histórico local · Runtime GitHub · GLM-5.3 · Sem alteração automática de pesos</footer>
       </div>
     </main>
   );
