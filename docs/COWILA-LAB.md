@@ -10,6 +10,7 @@ O laboratório mantém a interface no GitHub Pages e migra a inferência para o 
 - Chat: `POST /v1/oracle-chat`, com `mode: training`.
 - Provedor: Z.AI GLM-5.3, com chave guardada somente em Codespaces Secrets.
 - Autenticação da API: GitHub OAuth Device Flow e allowlist no servidor.
+- O cliente estratégico `cowilaAiClient.ts` usa o mesmo token GitHub temporário para `POST /v1/decisions`; o jogo valida as propostas localmente e continua sendo a autoridade para executar tarefas.
 - Histórico do laboratório: localStorage do navegador. O backend SQLite recebe conversas apenas depois de consentimento explícito no runtime.
 - A conversa envia um `conversation_id` estável para permitir continuidade no SQLite quando o consentimento estiver ativo.
 - Não há D1, Cloudflare Workers AI, Firebase Auth como identidade da API, nem Firestore para histórico do laboratório.
