@@ -2,70 +2,64 @@
 
 **Rota:** `https://shaksperio.github.io/Tomas-Cat/cowila-lab`
 
-O laboratório é um ambiente real de treinamento e avaliação de IA, separado da experiência narrativa do jogo. Usa uma rota de treinamento isolada na API do Worker `tomas-cowila-ai`:
-`POST https://tomas-cowila-ai.antonyopintor.workers.dev/v1/oracle-chat` com `mode: training`.
+O laboratório mantém a interface no GitHub Pages e migra a inferência para o runtime Python do repositório privado `Shaksperio/Cowila-Ia`, executado em GitHub Codespaces.
+
+## Backend GitHub-first
+
+- API configurada por `VITE_COWILA_API_URL`, sem endpoint Cloudflare hardcoded.
+- Chat: `POST /v1/oracle-chat`, com `mode: training`.
+- Provedor: Z.AI GLM-5.3, com chave guardada somente em Codespaces Secrets.
+- Autenticação da API: GitHub OAuth Device Flow e allowlist no servidor.
+- Histórico do laboratório: localStorage do navegador. O backend SQLite recebe conversas apenas depois de consentimento explícito no runtime.
+- A conversa envia um `conversation_id` estável para permitir continuidade no SQLite quando o consentimento estiver ativo.
+- Não há D1, Cloudflare Workers AI, Firebase Auth como identidade da API, nem Firestore para histórico do laboratório.
 
 ## Acesso
 
-- Faça login no jogo com a conta administrativa verificada `antonyopintor@gmail.com`.
-- Abra a rota `/Tomas-Cat/cowila-lab`.
-- A rota reutiliza a autenticação Firebase já existente no aplicativo.
-- Usuários sem o e-mail administrativo verificado recebem a tela de acesso restrito.
+1. Faça login no jogo para entrar na área administrativa atual.
+2. Abra `/Tomas-Cat/cowila-lab`.
+3. O laboratório solicita uma segunda autenticação GitHub por Device Flow.
+4. Informe o código em `https://github.com/login/device`.
+5. O runtime valida o login GitHub contra `COWILA_ALLOWED_GITHUB_USERS`.
+
+A autenticação Firebase que ainda existe no shell principal do jogo continua sendo usada pelo sistema de conta/saves do jogo. Ela não é enviada ao runtime Cowila e não autentica as chamadas da API. A migração do sistema global de conta e saves do jogo é separada desta migração do Worker.
 
 ## Recursos
 
 ### Chat ao vivo
-- Envia mensagens ao Worker Cloudflare em tempo real.
-- Encaminha até dez mensagens anteriores como contexto, respeitando o contrato atual do Worker.
-- Exibe provedor/modelo reportados pelo Worker e latência medida no navegador.
-- Permite iniciar uma nova sessão.
+- Envia mensagens e até dez entradas anteriores para o runtime GitHub.
+- Exibe provedor/modelo reportados pelo runtime e latência medida no navegador.
+- Usa GLM-5.3 pelo adaptador Z.AI.
 
 ### Avaliação
-- Casos exploratórios para retenção de contexto, raciocínio lógico, personalidade e honestidade.
-- Execução sequencial para reduzir a chance de atingir o rate limit atual do Worker.
-- As respostas permanecem no chat para avaliação humana. Não há nota automática independente nesta versão.
+- Casos exploratórios de retenção contextual, raciocínio, personalidade e honestidade.
+- Execução sequencial.
+- As respostas permanecem no chat para avaliação humana; não há nota automática independente nesta versão.
 
 ### Feedback e treinamento
 - Avaliação positiva/negativa por resposta.
 - Campo de correção/instrução associado à resposta.
-- Feedback e instruções são reenviados como mensagens de contexto nas próximas chamadas; portanto, influenciam a conversa atual, mas não atualizam pesos do modelo.
 - Aprovação manual de exemplos.
-- Exportação JSONL para curadoria e preparação de dataset.
+- Exportação JSONL para curadoria.
+- Feedback não altera automaticamente pesos do GLM-5.3.
 
-## Persistência e limites atuais
+## Persistência e privacidade
 
-- Histórico, instruções e feedback são sincronizados em Firestore no documento `users/{uid}/cowilaLab/current`, separados pelo UID Firebase; até 100 mensagens são mantidas na nuvem e há também uma cópia local em `localStorage`.
-- As regras de `firestore.rules` limitam leitura/escrita à conta administrativa verificada e ao próprio UID. As regras precisam ser publicadas no banco Firestore selecionado pelo `VITE_FIREBASE_DATABASE_ID` (o workflow usa `ai-studio-780f41f1-7f4e-40c2-91b7-1ac37ba9bac6` como padrão) para habilitar a persistência remota.
-- O Worker atual é stateless para o chat: recebe o histórico do cliente, processa a solicitação e retorna a resposta.
-- A exportação JSONL é um conjunto de candidatos; aprovação na interface não substitui revisão de privacidade, deduplicação, validação e avaliação.
-- Não há treinamento online. Workers AI executa inferência; os pesos do modelo não são alterados pela conversa.
-- O endpoint atual reporta o modelo `@cf/meta/llama-3.3-70b-instruct-fp8-fast` quando responde pelo Cloudflare. O fallback Gemini pode ocorrer quando configurado; a interface mostra o provedor retornado.
+- Histórico, instruções e feedback da interface ficam em localStorage, sem sincronização Firestore.
+- A API não grava automaticamente mensagens no SQLite. É necessário conceder consentimento pelo contrato `POST /v1/consent`.
+- Com consentimento, o runtime usa `PersistentMemory` SQLite no Codespace.
+- A persistência SQLite ainda precisa receber o mecanismo de snapshots cifrados A–B antes de ser tratada como backup recuperável.
+- Não há exportação automática de dados antigos do Firestore nesta etapa.
+- A exportação JSONL é material de curadoria, não treinamento de pesos.
 
-## Persistência na nuvem
+## Operação
 
-O histórico é salvo no Firestore já utilizado pelo jogo, no caminho `users/{uid}/cowilaLab/current`. As regras foram adicionadas em `firestore.rules` para permitir acesso apenas ao usuário autenticado, com e-mail administrativo verificado e UID correspondente. A publicação das regras depende do Firebase Console/CLI e não é executada pelo workflow do GitHub Pages. No Console, selecione o mesmo banco nomeado configurado no build e publique o conteúdo de `firestore.rules`.
+O Codespace precisa estar ativo para o chat funcionar. A URL da porta encaminhada pode mudar quando outro Codespace for criado; atualize a variável Actions `COWILA_API_URL` e publique o Pages quando a URL mudar.
 
-O chat e a inferência continuam no Worker Cloudflare. Não é necessário adicionar D1, R2 ou Durable Objects para esta primeira versão.
+O runtime deve validar o token GitHub e a allowlist em todas as rotas privadas. Uma porta privada do Codespaces exige autenticação GitHub na camada de encaminhamento; uma porta pública permite que qualquer pessoa alcance o serviço, por isso só deve ser usada com a autenticação da aplicação configurada e verificada.
 
-## Treinamento real
+O Worker Cloudflare legado permanece ativo durante a transição e não é mais o endpoint escolhido pelo novo código do laboratório. A desativação do legado só ocorre após configuração, integração, validação e aprovação de cutover/rollback.
 
-Pipeline futuro:
-1. Exportar exemplos aprovados.
-2. Revisar privacidade, remover dados pessoais e segredos, deduplicar.
-3. Criar tarefas de avaliação e baseline.
-4. Preparar dataset SFT.
-5. Treinar apenas em modelo/infra compatíveis, com recursos e licenças aprovados.
-6. Comparar com baseline e promover somente após aprovação.
+## Estado desta etapa
 
-O feedback em chat é supervisão humana e coleta de experiências, não aprendizagem de pesos em tempo real.
-
-
-## Isolamento do jogo (v2)
-
-- O modo `training` estabelece a identidade de Cowila como IA em treinamento real, fora de Tomas Vagabundo, da Matrix e de qualquer roleplay.
-- O operador é tratado como responsável humano pelo projeto e treinador, nunca como O Escolhido ou personagem.
-- O Worker não injeta lore, perfil de personagem, snapshot do mundo ou contexto de jogo no modo `training`.
-- O modo `training` não executa `generateOracleActions` e sempre retorna `actions: []`; não pode emitir comandos para alterar o mundo do jogo.
-- As skills de jogo permanecem no runtime da sociedade do jogo, onde são necessárias aos NPCs/agentes simulados. Elas não são carregadas nem disponibilizadas ao chat do laboratório. Removê-las do runtime do jogo quebraria os agentes do jogo, por isso a separação é feita na fronteira correta.
-- O histórico anterior do laboratório não é reutilizado: o navegador usa a chave local `cowila-real-training:v2` e o Firestore usa o documento `real-training-v2`, evitando contaminar o novo ambiente com conversas antigas que mencionem O Escolhido ou a Matrix.
-- Feedback continua sendo contextual e supervisionado. Não representa alteração dos pesos do modelo.
+O frontend agora aponta para `VITE_COWILA_API_URL`, usa GitHub Device Flow para autenticar a API e remove o acesso Firestore específico do laboratório. Esta alteração foi feita sem executar testes, workflows ou deploy, conforme instrução do proprietário.
