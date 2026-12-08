@@ -84,6 +84,14 @@ const evaluationCases = [
 
 export function CowilaLab({ user, onExit }: Props) {
   const storageKey = `${STORAGE_PREFIX}${user.uid}`;
+  const conversationId = useMemo(() => {
+    const key = `${storageKey}:conversation-id`;
+    const existing = localStorage.getItem(key);
+    if (existing) return existing;
+    const created = makeId();
+    localStorage.setItem(key, created);
+    return created;
+  }, [storageKey]);
   const initial = useMemo(() => loadLab(storageKey), [storageKey]);
   const [messages, setMessages] = useState<ChatMessage[]>(initial.messages);
   const [instructions, setInstructions] = useState(initial.instructions);
@@ -200,6 +208,69 @@ export function CowilaLab({ user, onExit }: Props) {
     }
   }
 
+  async function connectGithub() {
+    if (!ENDPOINT) {
+      setError('Configure VITE_COWILA_API_URL com a URL da porta encaminhada do Codespace.');
+      return;
+    }
+    setAuthBusy(true);
+    setError('');
+    setAuthMessage('Solicitando código de autenticação ao GitHub…');
+    try {
+      const start = await fetch(ENDPOINT + '/v1/auth/device', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: '{}',
+      });
+      const device = await start.json() as DeviceFlow & { error?: string };
+      if (!start.ok || !device.device_code || !device.user_code || !device.verification_uri) {
+        throw new Error(device.error || 'Não foi possível iniciar a autenticação GitHub.');
+      }
+      setDeviceFlow(device);
+      setAuthMessage('Abra a página do GitHub, informe o código exibido e mantenha esta janela aberta.');
+      let interval = Math.max(5, device.interval || 5);
+      const expiresAt = Date.now() + Math.max(60, device.expires_in || 900) * 1000;
+      while (Date.now() < expiresAt) {
+        await new Promise((resolve) => window.setTimeout(resolve, interval * 1000));
+        const poll = await fetch(ENDPOINT + '/v1/auth/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ device_code: device.device_code }),
+        });
+        const tokenData = await poll.json() as { access_token?: string; error?: string; interval?: number };
+        if (tokenData.access_token) {
+          const identity = await fetch(ENDPOINT + '/v1/auth/me', {
+            headers: { Accept: 'application/json', Authorization: 'Bearer ' + tokenData.access_token },
+          });
+          const identityData = await identity.json() as { authenticated?: boolean; user?: { login?: string }; error?: string };
+          if (!identity.ok || !identityData.authenticated || !identityData.user?.login) {
+            throw new Error(identityData.error || 'Esta conta GitHub não está autorizada para a Cowila.');
+          }
+          setGithubToken(tokenData.access_token);
+          setGithubLogin(identityData.user.login);
+          setDeviceFlow(null);
+          setAuthMessage('Conectado como ' + identityData.user.login + '.');
+          return;
+        }
+        if (tokenData.error === 'authorization_pending') continue;
+        if (tokenData.error === 'slow_down') {
+          interval = Math.max(interval + 5, tokenData.interval || 0);
+          continue;
+        }
+        if (tokenData.error === 'expired_token') throw new Error('O código expirou. Inicie o login novamente.');
+        if (tokenData.error === 'access_denied') throw new Error('A autorização GitHub foi recusada.');
+        if (tokenData.error) throw new Error('Autenticação GitHub: ' + tokenData.error);
+      }
+      throw new Error('O código de autenticação expirou. Tente novamente.');
+    } catch (cause) {
+      setDeviceFlow(null);
+      setAuthMessage('Não foi possível conectar ao runtime GitHub.');
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void sendMessage(draft);
@@ -293,7 +364,8 @@ export function CowilaLab({ user, onExit }: Props) {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1 text-xs text-emerald-200">● Conta autenticada</span>
+            <span className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1 text-xs text-emerald-200">● GitHub: {githubLogin}</span>
+            <button onClick={() => { setGithubToken(""); setGithubLogin(""); }} className="rounded-xl border border-white/15 px-4 py-2 text-sm hover:bg-white/5">Desconectar GitHub</button>
             <button onClick={onExit} className="rounded-xl border border-white/15 px-4 py-2 text-sm hover:bg-white/5">Sair do laboratório</button>
           </div>
         </header>
