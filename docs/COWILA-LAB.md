@@ -64,3 +64,6 @@ O Worker Cloudflare legado permanece ativo durante a transição e não é mais 
 ## Estado desta etapa
 
 O frontend agora aponta para `VITE_COWILA_API_URL`, usa GitHub Device Flow para autenticar a API e remove o acesso Firestore específico do laboratório. Esta alteração foi feita sem executar testes, workflows ou deploy, conforme instrução do proprietário.
+
+
+A interface oferece um controle explícito para ativar ou retirar o consentimento de memória SQLite. O padrão é desativado; sem consentimento, o chat usa o histórico local enviado pela interface e não grava turnos no banco do Codespace.
