@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import type { User } from 'firebase/auth';
 
 type ChatRole = 'user' | 'assistant';
 type ChatMessage = {
@@ -18,7 +17,7 @@ type LabRecord = {
   instructions: string;
   updatedAt: number;
 };
-type Props = { user: User; onExit: () => void };
+type Props = { user: { uid: string; email?: string | null; emailVerified: boolean }; onExit: () => void };
 type DeviceFlow = { device_code: string; user_code: string; verification_uri: string; expires_in: number; interval: number };
 
 const ENDPOINT = (import.meta.env.VITE_COWILA_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
