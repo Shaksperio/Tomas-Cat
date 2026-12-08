@@ -96,6 +96,8 @@ export function CowilaLab({ user, onExit }: Props) {
   const [instructions, setInstructions] = useState(initial.instructions);
   const [syncStatus, setSyncStatus] = useState('Histórico local');
   const [githubToken, setGithubToken] = useState('');
+  const [githubRefreshToken, setGithubRefreshToken] = useState('');
+  const [githubTokenExpiresAt, setGithubTokenExpiresAt] = useState(0);
   const [githubLogin, setGithubLogin] = useState('');
   const [deviceFlow, setDeviceFlow] = useState<DeviceFlow | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
@@ -183,9 +185,24 @@ export function CowilaLab({ user, onExit }: Props) {
     try {
       if (!ENDPOINT) throw new Error('O endereço do runtime GitHub ainda não foi configurado no build do laboratório.');
       if (!githubToken) throw new Error('Entre com sua conta GitHub antes de conversar com a Cowila.');
+      let activeToken = githubToken;
+      if (githubTokenExpiresAt && Date.now() >= githubTokenExpiresAt - 60_000) {
+        if (!githubRefreshToken) throw new Error('A sessão GitHub expirou. Entre novamente no laboratório.');
+        const refresh = await fetch(ENDPOINT + '/v1/auth/refresh', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ refresh_token: githubRefreshToken }),
+        });
+        const refreshed = await refresh.json() as { access_token?: string; refresh_token?: string; expires_in?: number; error?: string };
+        if (!refresh.ok || !refreshed.access_token) throw new Error(refreshed.error || 'Não foi possível renovar a sessão GitHub.');
+        activeToken = refreshed.access_token;
+        setGithubToken(activeToken);
+        setGithubRefreshToken(refreshed.refresh_token || githubRefreshToken);
+        setGithubTokenExpiresAt(refreshed.expires_in ? Date.now() + refreshed.expires_in * 1000 : 0);
+      }
       const response = await fetch(`${ENDPOINT}/v1/oracle-chat`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${githubToken}` },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${activeToken}` },
         body: JSON.stringify({ message, history, mode: 'training', conversation_id: conversationId }),
       });
       const elapsed = Math.round(performance.now() - started);
@@ -236,7 +253,7 @@ export function CowilaLab({ user, onExit }: Props) {
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({ device_code: device.device_code }),
         });
-        const tokenData = await poll.json() as { access_token?: string; error?: string; interval?: number };
+        const tokenData = await poll.json() as { access_token?: string; refresh_token?: string; expires_in?: number; error?: string; interval?: number };
         if (tokenData.access_token) {
           const identity = await fetch(ENDPOINT + '/v1/auth/me', {
             headers: { Accept: 'application/json', Authorization: 'Bearer ' + tokenData.access_token },
@@ -246,6 +263,8 @@ export function CowilaLab({ user, onExit }: Props) {
             throw new Error(identityData.error || 'Esta conta GitHub não está autorizada para a Cowila.');
           }
           setGithubToken(tokenData.access_token);
+          setGithubRefreshToken(tokenData.refresh_token || '');
+          setGithubTokenExpiresAt(tokenData.expires_in ? Date.now() + tokenData.expires_in * 1000 : 0);
           setGithubLogin(identityData.user.login);
           setDeviceFlow(null);
           setAuthMessage('Conectado como ' + identityData.user.login + '.');
@@ -364,7 +383,7 @@ export function CowilaLab({ user, onExit }: Props) {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1 text-xs text-emerald-200">● GitHub: {githubLogin}</span>
-            <button onClick={() => { setGithubToken(""); setGithubLogin(""); }} className="rounded-xl border border-white/15 px-4 py-2 text-sm hover:bg-white/5">Desconectar GitHub</button>
+            <button onClick={() => { setGithubToken(""); setGithubRefreshToken(""); setGithubTokenExpiresAt(0); setGithubLogin(""); }} className="rounded-xl border border-white/15 px-4 py-2 text-sm hover:bg-white/5">Desconectar GitHub</button>
             <button onClick={onExit} className="rounded-xl border border-white/15 px-4 py-2 text-sm hover:bg-white/5">Sair do laboratório</button>
           </div>
         </header>
