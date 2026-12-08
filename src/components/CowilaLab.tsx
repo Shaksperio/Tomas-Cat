@@ -98,6 +98,7 @@ export function CowilaLab({ user, onExit }: Props) {
   const [syncStatus, setSyncStatus] = useState('Histórico local');
   const [githubToken, setGithubToken] = useState('');
   const [githubLogin, setGithubLogin] = useState('');
+  const [persistConsent, setPersistConsent] = useState(false);
   const [deviceFlow, setDeviceFlow] = useState<DeviceFlow | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
   const [authMessage, setAuthMessage] = useState('Entre com sua conta GitHub autorizada para conectar ao novo runtime.');
@@ -127,6 +128,13 @@ export function CowilaLab({ user, onExit }: Props) {
       if (!active || !token) return;
       setGithubToken(token);
       setGithubLogin(identity.login);
+      const consentResponse = await fetch(ENDPOINT + '/v1/consent', {
+        headers: { Accept: 'application/json', Authorization: 'Bearer ' + token },
+      });
+      if (consentResponse.ok) {
+        const consentData = await consentResponse.json() as { granted?: boolean };
+        setPersistConsent(consentData.granted === true);
+      }
       setAuthMessage('Sessão GitHub restaurada para ' + identity.login + '.');
     }).catch(() => {
       if (active) setAuthMessage('A sessão GitHub expirou. Entre novamente para conectar ao runtime.');
@@ -224,6 +232,24 @@ export function CowilaLab({ user, onExit }: Props) {
       setError(cause instanceof Error ? cause.message : String(cause));
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function updatePersistenceConsent(granted: boolean) {
+    try {
+      const token = await getCowilaGithubAccessToken(ENDPOINT);
+      if (!token) throw new Error('A sessão GitHub expirou. Entre novamente.');
+      const response = await fetch(ENDPOINT + '/v1/consent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ granted }),
+      });
+      const data = await response.json() as { ok?: boolean; error?: string };
+      if (!response.ok || !data.ok) throw new Error(data.error || 'Não foi possível atualizar o consentimento.');
+      setPersistConsent(granted);
+      setSyncStatus(granted ? 'Memória SQLite autorizada' : 'Somente histórico local');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
     }
   }
 
@@ -389,6 +415,14 @@ export function CowilaLab({ user, onExit }: Props) {
             <button onClick={onExit} className="rounded-xl border border-white/15 px-4 py-2 text-sm hover:bg-white/5">Sair do laboratório</button>
           </div>
         </header>
+
+        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-slate-300">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={persistConsent} disabled={!githubToken} onChange={(event) => void updatePersistenceConsent(event.target.checked)} />
+            Permitir memória persistente no SQLite do Codespace
+          </label>
+          <span className="text-slate-500">Desativado por padrão; o histórico da interface continua local.</span>
+        </div>
 
         <section className="grid grid-cols-2 gap-2 py-4 md:grid-cols-4">
           {[
