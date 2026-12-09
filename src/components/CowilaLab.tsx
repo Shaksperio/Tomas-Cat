@@ -369,7 +369,7 @@ export function CowilaLab({ onExit }: Props) {
   }
 
   function clearSession() {
-    if (!window.confirm('Apagar o histórico atual sincronizado na nuvem e a cópia local? Exporte os dados antes, se quiser preservá-los.')) return;
+    if (!window.confirm('Apagar somente o histórico local desta sessão? A memória persistente do servidor é controlada separadamente pelo consentimento. Exporte os dados antes, se quiser preservá-los.')) return;
     setMessages([{ id: makeId(), role: 'assistant', content: STARTER, createdAt: Date.now() }]);
     setLastLatency(null);
     setError('');
@@ -413,6 +413,24 @@ export function CowilaLab({ onExit }: Props) {
             <button onClick={onExit} className="rounded-xl border border-white/15 px-4 py-2 text-sm hover:bg-white/5">Sair do laboratório</button>
           </div>
         </header>
+
+        {!githubToken && (
+          <section className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-300/20 bg-cyan-950/20 p-4">
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-cyan-100">Conectar ao runtime da Cowila</h2>
+              <p className="mt-1 text-xs text-slate-300">{authMessage}</p>
+              {deviceFlow && (
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                  <span className="rounded-lg bg-slate-950 px-3 py-2 font-mono font-bold tracking-widest text-white">{deviceFlow.user_code}</span>
+                  <a href={deviceFlow.verification_uri} target="_blank" rel="noreferrer" className="text-cyan-200 underline underline-offset-2">Abrir GitHub para autorizar</a>
+                </div>
+              )}
+            </div>
+            <button type="button" disabled={authBusy || !ENDPOINT} onClick={() => void connectGithub()} className="rounded-xl bg-cyan-300 px-4 py-2 text-sm font-bold text-slate-950 disabled:cursor-not-allowed disabled:opacity-50">
+              {authBusy ? 'Aguardando autorização…' : 'Conectar com GitHub'}
+            </button>
+          </section>
+        )}
 
         <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-slate-300">
           <label className="flex items-center gap-2">
