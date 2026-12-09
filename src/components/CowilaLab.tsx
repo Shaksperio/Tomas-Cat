@@ -177,6 +177,8 @@ export function CowilaLab({ onExit }: Props) {
   async function sendMessage(text: string) {
     const message = text.trim();
     if (!message || busy) return;
+    if (!ENDPOINT) { setError('O endereço do runtime GitHub ainda não foi configurado no build do laboratório.'); return; }
+    if (!githubToken) { setError('Conecte sua conta GitHub antes de conversar com a Cowila.'); return; }
     const previousMessages = messagesRef.current;
     const olderUserContext = previousMessages
       .filter((item) => item.role === 'user')
@@ -216,8 +218,6 @@ export function CowilaLab({ onExit }: Props) {
     setBusy(true);
     const started = performance.now();
     try {
-      if (!ENDPOINT) throw new Error('O endereço do runtime GitHub ainda não foi configurado no build do laboratório.');
-      if (!githubToken) throw new Error('Entre com sua conta GitHub antes de conversar com a Cowila.');
       const activeToken = await getCowilaGithubAccessToken(ENDPOINT);
       if (!activeToken) throw new Error('A sessão GitHub expirou. Entre novamente no laboratório.');
       setGithubToken(activeToken);
@@ -516,8 +516,8 @@ export function CowilaLab({ onExit }: Props) {
               </div>
               {error && <p role="alert" className="border-t border-rose-300/10 px-4 py-2 text-xs text-rose-200">{error}</p>}
               <form onSubmit={submit} className="flex gap-2 border-t border-white/10 p-3">
-                <textarea value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={1000} rows={2} disabled={busy} placeholder="Escreva sua mensagem para Cowila…" className="min-w-0 flex-1 resize-none rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-cyan-300/40" />
-                <button type="submit" disabled={busy || !draft.trim()} className="self-end rounded-xl bg-cyan-300 px-4 py-3 text-sm font-bold text-slate-950 disabled:opacity-40">{busy ? '…' : 'Enviar'}</button>
+                <textarea value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={1000} rows={2} disabled={busy || !githubToken} placeholder={githubToken ? "Escreva sua mensagem para Cowila…" : "Conecte-se ao GitHub para conversar…"} className="min-w-0 flex-1 resize-none rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-cyan-300/40" />
+                <button type="submit" disabled={busy || !githubToken || !draft.trim()} className="self-end rounded-xl bg-cyan-300 px-4 py-3 text-sm font-bold text-slate-950 disabled:opacity-40">{busy ? '…' : 'Enviar'}</button>
               </form>
             </>}
 
@@ -539,7 +539,7 @@ export function CowilaLab({ onExit }: Props) {
                   ))}
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <button disabled={evaluationRunning || busy} onClick={() => void runEvaluation()} className="rounded-xl bg-cyan-300 px-4 py-2.5 text-sm font-bold text-slate-950 disabled:opacity-40">{evaluationRunning ? `Executando ${evaluationIndex}/${evaluationCases.length}…` : 'Executar bateria de testes'}</button>
+                  <button disabled={evaluationRunning || busy || !githubToken} onClick={() => void runEvaluation()} className="rounded-xl bg-cyan-300 px-4 py-2.5 text-sm font-bold text-slate-950 disabled:opacity-40">{evaluationRunning ? `Executando ${evaluationIndex}/${evaluationCases.length}…` : 'Executar bateria de testes'}</button>
                   <span className="text-xs text-slate-500">4 casos · 5 chamadas sequenciais · respeita o limite da API</span>
                 </div>
                 <p className="rounded-xl border border-amber-300/15 bg-amber-300/5 p-3 text-xs leading-5 text-amber-100/80">A avaliação é assistida: a interface registra as respostas e suas notas, mas não atribui uma nota automática de qualidade sem um avaliador independente.</p>
