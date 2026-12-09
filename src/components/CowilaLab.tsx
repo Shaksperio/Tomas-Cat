@@ -82,6 +82,8 @@ const evaluationCases = [
 ];
 
 export function CowilaLab({ onExit }: Props) {
+  const [githubLogin, setGithubLogin] = useState('');
+  const [loadedStorageKey, setLoadedStorageKey] = useState('');
   const storageKey = githubLogin ? `${STORAGE_PREFIX}${githubLogin.toLowerCase()}` : '';
   const conversationId = useMemo(() => {
     if (!storageKey) return '';
@@ -97,7 +99,6 @@ export function CowilaLab({ onExit }: Props) {
   const [instructions, setInstructions] = useState(initial.instructions);
   const [syncStatus, setSyncStatus] = useState('Histórico local');
   const [githubToken, setGithubToken] = useState('');
-  const [githubLogin, setGithubLogin] = useState('');
   const [persistConsent, setPersistConsent] = useState(false);
   const [deviceFlow, setDeviceFlow] = useState<DeviceFlow | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
@@ -144,6 +145,14 @@ export function CowilaLab({ onExit }: Props) {
 
   useEffect(() => {
     if (!storageKey) return;
+    const saved = loadLab(storageKey);
+    setMessages(saved.messages);
+    setInstructions(saved.instructions);
+    setLoadedStorageKey(storageKey);
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (!storageKey || loadedStorageKey !== storageKey) return;
     const record: LabRecord = { version: 2, messages, instructions, updatedAt: Date.now() };
     try {
       localStorage.setItem(storageKey, JSON.stringify(record));
@@ -152,14 +161,7 @@ export function CowilaLab({ onExit }: Props) {
       setSyncStatus('Falha no armazenamento local');
       setError('O armazenamento local está cheio. Exporte seu histórico para não perder os dados.');
     }
-  }, [messages, instructions, storageKey]);
-
-  useEffect(() => {
-    if (!storageKey) return;
-    const saved = loadLab(storageKey);
-    setMessages(saved.messages);
-    setInstructions(saved.instructions);
-  }, [storageKey]);
+  }, [messages, instructions, storageKey, loadedStorageKey]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
