@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { CowilaGitHubPanel } from './CowilaGitHubPanel';
+import { CowilaConnectorsPanel, CowilaDevAgentPanel } from './CowilaConnectorsAndAgent';
 import { clearCowilaGithubSession, getCowilaGithubAccessToken, restoreCowilaGithubIdentity, saveCowilaGithubSession } from '../game/society/agents/cowilaGithubAuth';
 
 type ChatRole = 'user' | 'assistant';
@@ -110,7 +111,7 @@ export function CowilaLab({ onExit }: Props) {
   const [busy, setBusy] = useState(false);
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState<'chat' | 'evaluation' | 'training' | 'github'>('chat');
+  const [tab, setTab] = useState<'chat' | 'evaluation' | 'training' | 'github' | 'connectors' | 'devagent'>('chat');
   const [lastLatency, setLastLatency] = useState<number | null>(null);
   const [provider, setProvider] = useState('z.ai');
   const [model, setModel] = useState('GLM-5.3');
@@ -457,9 +458,9 @@ export function CowilaLab({ onExit }: Props) {
 
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <nav className="flex rounded-xl border border-white/10 bg-slate-900/70 p-1">
-            {(['chat', 'evaluation', 'training', 'github'] as const).map((item) => (
+            {(['chat', 'evaluation', 'training', 'github', 'connectors', 'devagent'] as const).map((item) => (
               <button key={item} onClick={() => setTab(item)} className={`rounded-lg px-3 py-2 text-xs font-semibold sm:px-4 ${tab === item ? 'bg-cyan-300 text-slate-950' : 'text-slate-300 hover:bg-white/5'}`}>
-                {item === 'chat' ? 'Chat ao vivo' : item === 'evaluation' ? 'Avaliação' : item === 'training' ? 'Treinamento' : 'GitHub'}
+                {item === 'chat' ? 'Chat ao vivo' : item === 'evaluation' ? 'Avaliação' : item === 'training' ? 'Treinamento' : item === 'github' ? 'GitHub' : item === 'connectors' ? 'Conectores' : 'Agente Dev'}
               </button>
             ))}
           </nav>
@@ -523,6 +524,9 @@ export function CowilaLab({ onExit }: Props) {
             </>}
 
             {tab === 'github' && (githubToken ? <CowilaGitHubPanel apiBase={ENDPOINT} accessToken={githubToken} /> : <div className="p-6 text-sm text-slate-400">Conecte sua conta GitHub para explorar os repositórios autorizados.</div>)}
+
+            {tab === 'connectors' && (githubToken ? <CowilaConnectorsPanel apiBase={ENDPOINT} accessToken={githubToken} /> : <div className="p-6 text-sm text-slate-400">Conecte sua conta GitHub para consultar o catálogo de conectores.</div>)}
+            {tab === 'devagent' && (githubToken ? <CowilaDevAgentPanel apiBase={ENDPOINT} accessToken={githubToken} /> : <div className="p-6 text-sm text-slate-400">Conecte sua conta GitHub para iniciar o agente de desenvolvimento.</div>)}
 
             {tab === 'evaluation' && (
               <div className="space-y-4 p-5">
