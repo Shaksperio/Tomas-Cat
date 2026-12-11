@@ -5,6 +5,8 @@ type Connector = {
   capabilities: string[]; missing?: string[]; writes_enabled: boolean;
 };
 type Repo = { full_name: string; default_branch?: string; private: boolean };
+type Workspace = { task_id: string; files: number; approved: boolean; repository: string; ref: string };
+type WorkspaceDiff = { changes: { path: string; diff: string }[]; approved: boolean };
 type AgentPlan = {
   title?: string; objective?: string; repository_assessment?: string;
   plan?: { step?: number; action?: string; files?: string[] }[];
@@ -74,6 +76,11 @@ export function CowilaDevAgentPanel({ apiBase, accessToken }: { apiBase: string;
   const [plan, setPlan] = useState<AgentPlan | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [workspace, setWorkspace] = useState<Workspace | null>(null);
+  const [workspaceDiff, setWorkspaceDiff] = useState<WorkspaceDiff | null>(null);
+  const [editPath, setEditPath] = useState('');
+  const [editContent, setEditContent] = useState('');
+  const [workspaceBusy, setWorkspaceBusy] = useState(false);
   useEffect(() => {
     let active = true;
     void request<{ repositories: Repo[] }>(base + '/v1/github/repositories', accessToken)
@@ -90,10 +97,50 @@ export function CowilaDevAgentPanel({ apiBase, accessToken }: { apiBase: string;
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Falha ao planejar a tarefa.'); }
     finally { setBusy(false); }
   }
+  async function createWorkspace() {
+    setWorkspaceBusy(true); setError(''); setWorkspaceDiff(null);
+    try {
+      const result = await request<Workspace>(base + '/v1/dev-agent/workspace/create', accessToken,
+        { method: 'POST', body: JSON.stringify({ repository, ref }) });
+      setWorkspace(result);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Falha ao criar workspace.'); }
+    finally { setWorkspaceBusy(false); }
+  }
+  async function approveWorkspace() {
+    if (!workspace) return;
+    setWorkspaceBusy(true); setError('');
+    try {
+      await request(base + '/v1/dev-agent/workspace/approve', accessToken,
+        { method: 'POST', body: JSON.stringify({ task_id: workspace.task_id }) });
+      setWorkspace({ ...workspace, approved: true });
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Falha ao aprovar tarefa.'); }
+    finally { setWorkspaceBusy(false); }
+  }
+  async function saveWorkspaceFile() {
+    if (!workspace || !workspace.approved) return;
+    setWorkspaceBusy(true); setError('');
+    try {
+      await request(base + '/v1/dev-agent/workspace/write', accessToken,
+        { method: 'POST', body: JSON.stringify({ task_id: workspace.task_id, path: editPath, content: editContent }) });
+      const result = await request<WorkspaceDiff>(base + '/v1/dev-agent/workspace/diff?task_id=' + encodeURIComponent(workspace.task_id), accessToken);
+      setWorkspaceDiff(result);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Falha ao editar arquivo.'); }
+    finally { setWorkspaceBusy(false); }
+  }
+  async function loadWorkspaceFile(path: string) {
+    if (!workspace) return;
+    setEditPath(path); setWorkspaceBusy(true);
+    try {
+      const result = await request<{ content: string }>(base + '/v1/dev-agent/workspace/file?task_id=' + encodeURIComponent(workspace.task_id) + '&path=' + encodeURIComponent(path), accessToken);
+      setEditContent(result.content);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Falha ao abrir arquivo.'); }
+    finally { setWorkspaceBusy(false); }
+  }
+  }
   return <section className="space-y-4 p-4">
     <div><h2 className="text-lg font-semibold text-violet-100">Agente de desenvolvimento</h2>
-      <p className="mt-1 text-xs text-slate-400">Fluxo de engenharia inspirado em agentes como Codex: entender o projeto, planejar, propor mudanças e, em etapas futuras, trabalhar em workspace isolado.</p></div>
-    <div className="rounded-xl border border-amber-300/20 bg-amber-950/10 p-3 text-xs text-amber-100">Modo atual: planejamento e proposta. Não cria workspace, não edita arquivos, não executa comandos e não grava no GitHub. Testes, builds, deploys e publicação continuam exigindo autorização separada.</div>
+      <p className="mt-1 text-xs text-slate-400">Fluxo de engenharia: analisar o projeto, criar snapshot isolado, aprovar a tarefa e editar arquivos localmente. Sem comandos ou escrita remota.</p></div>
+    <div className="rounded-xl border border-amber-300/20 bg-amber-950/10 p-3 text-xs text-amber-100">Permissões: workspace descartável local; cada tarefa exige aprovação antes de editar. Não executa comandos nem grava no GitHub. Testes, builds, deploys, publicação e merge seguem bloqueados.</div>
     <form onSubmit={createPlan} className="space-y-3 rounded-xl border border-white/10 p-4">
       <label className="block text-xs text-slate-300">Projeto autorizado
         <select value={repository} onChange={(event) => { setRepository(event.target.value); setPlan(null); }} className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 p-2 text-sm">
@@ -110,6 +157,24 @@ export function CowilaDevAgentPanel({ apiBase, accessToken }: { apiBase: string;
       <button disabled={busy || !repository || !task.trim()} className="rounded-lg bg-violet-300 px-4 py-2 text-xs font-bold text-slate-950 disabled:opacity-40">{busy ? 'Analisando projeto…' : 'Analisar projeto e criar plano'}</button>
     </form>
     {error && <p role="alert" className="rounded-lg border border-rose-300/20 p-3 text-xs text-rose-200">{error}</p>}
+    {plan && <div className="rounded-xl border border-violet-300/20 p-4">
+      <button type="button" disabled={workspaceBusy} onClick={() => void createWorkspace()} className="rounded-lg bg-violet-300 px-4 py-2 text-xs font-bold text-slate-950 disabled:opacity-40">{workspaceBusy ? 'Preparando snapshot…' : 'Criar workspace isolado desta referência'}</button>
+      <p className="mt-2 text-[10px] text-slate-400">Cópia local dos arquivos textuais do repositório, vinculada à referência selecionada. Nada é enviado ao GitHub.</p>
+    </div>}
+    {workspace && <div className="space-y-3 rounded-xl border border-cyan-300/20 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-semibold text-cyan-100">Workspace isolado</h3><p className="text-[10px] text-slate-400">{workspace.repository} · {workspace.ref} · {workspace.files} arquivos · tarefa {workspace.task_id.slice(0, 8)}</p></div>
+        <span className="rounded-full border border-white/10 px-2 py-1 text-[10px]">{workspace.approved ? 'Edição aprovada' : 'Aguardando aprovação'}</span></div>
+      {!workspace.approved ? <div className="rounded-lg border border-amber-300/20 p-3"><p className="text-xs text-amber-100">Aprovar esta tarefa libera somente a edição de arquivos dentro deste workspace temporário.</p><button type="button" disabled={workspaceBusy} onClick={() => void approveWorkspace()} className="mt-2 rounded-lg bg-amber-200 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-40">Aprovar edição desta tarefa</button></div> :
+      <div className="space-y-2">
+        <label className="block text-xs text-slate-300">Caminho do arquivo
+          <input value={editPath} onChange={(event) => setEditPath(event.target.value)} placeholder="src/App.tsx" className="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 p-2 text-sm" />
+        </label>
+        <button type="button" disabled={workspaceBusy || !editPath.trim()} onClick={() => void loadWorkspaceFile(editPath)} className="rounded-lg border border-white/15 px-3 py-2 text-xs text-slate-200">Abrir arquivo</button>
+        <textarea value={editContent} onChange={(event) => setEditContent(event.target.value)} rows={12} className="w-full rounded-lg border border-white/10 bg-slate-950 p-3 font-mono text-xs text-slate-200" placeholder="Conteúdo do arquivo…" />
+        <button type="button" disabled={workspaceBusy || !editPath.trim()} onClick={() => void saveWorkspaceFile()} className="rounded-lg bg-cyan-200 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-40">Salvar somente no workspace</button>
+        {workspaceDiff?.changes.map((change) => <pre key={change.path} className="max-h-72 overflow-auto rounded-lg bg-slate-950 p-3 text-[10px] text-slate-300">{change.diff}</pre>)}
+      </div>}
+    </div>}
     {plan && <div className="space-y-3 rounded-xl border border-violet-300/20 p-4">
       <div><h3 className="font-semibold text-violet-100">{plan.title || 'Plano de desenvolvimento'}</h3><p className="mt-1 text-xs text-slate-300">{plan.objective}</p></div>
       {plan.repository_assessment && <p className="text-xs text-slate-400">{plan.repository_assessment}</p>}
