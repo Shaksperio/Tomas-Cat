@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 
 type Repo = { full_name: string; default_branch?: string; private: boolean; description?: string | null; html_url?: string };
 type TreeEntry = { path: string; type: string; size?: number };
@@ -67,7 +67,7 @@ export function CowilaGitHubPanel({ apiBase, accessToken }: Props) {
     finally { setBusy(false); }
   }
 
-  async function searchCode(event: React.FormEvent) {
+  async function searchCode(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError('');
     try {
       const result = await api<{ items: typeof matches }>(base + '/v1/github/search', accessToken,
@@ -78,7 +78,7 @@ export function CowilaGitHubPanel({ apiBase, accessToken }: Props) {
     finally { setBusy(false); }
   }
 
-  async function proposeChange(event: React.FormEvent) {
+  async function proposeChange(event: FormEvent) {
     event.preventDefault();
     if (!file || !instruction.trim()) return;
     setBusy(true); setError(''); setProposal(null);
