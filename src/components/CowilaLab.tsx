@@ -374,26 +374,50 @@ export function CowilaLab({ onExit }: Props) {
     }
   }
 
+  async function syncFeedback(message: ChatMessage) {
+    if (!persistConsent || !githubToken || !conversationId || message.role !== 'assistant') return;
+    const current = messagesRef.current;
+    const index = current.findIndex((item) => item.id === message.id);
+    const question = current.slice(0, index).reverse().find((item) => item.role === 'user')?.content;
+    if (!question) return;
+    try {
+      const token = await getCowilaGithubAccessToken(ENDPOINT);
+      if (!token) return;
+      await fetch(ENDPOINT + '/v1/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({
+          conversation_id: conversationId, message_id: message.id, question,
+          answer: message.content, rating: message.rating ?? null,
+          correction: message.feedback ?? '',
+          approved_for_learning: message.approvedForTraining === true,
+        }),
+      });
+    } catch { /* feedback remains in the local session if sync is unavailable */ }
+  }
+
   function rateMessage(id: string, rating: 'positive' | 'negative') {
-    setMessages((current) => current.map((message) => message.id === id
-      ? { ...message, rating, approvedForTraining: rating === 'positive' ? message.approvedForTraining : false }
-      : message));
-    setActiveFeedbackId(id);
     const existing = messages.find((message) => message.id === id);
+    const updated = existing ? { ...existing, rating, approvedForTraining: rating === 'positive' ? existing.approvedForTraining : false } : null;
+    setMessages((current) => current.map((message) => message.id === id && updated ? updated : message));
+    if (updated) void syncFeedback(updated);
+    setActiveFeedbackId(id);
     setCorrectionDraft(existing?.feedback ?? '');
   }
 
   function toggleApproval(id: string) {
-    setMessages((current) => current.map((message) => message.id === id
-      ? { ...message, approvedForTraining: !message.approvedForTraining }
-      : message));
+    const existing = messages.find((message) => message.id === id);
+    const updated = existing ? { ...existing, approvedForTraining: !existing.approvedForTraining } : null;
+    setMessages((current) => current.map((message) => message.id === id && updated ? updated : message));
+    if (updated) void syncFeedback(updated);
   }
 
   function saveCorrection() {
     if (!activeFeedbackId) return;
-    setMessages((current) => current.map((message) => message.id === activeFeedbackId
-      ? { ...message, feedback: correctionDraft.trim() }
-      : message));
+    const existing = messages.find((message) => message.id === activeFeedbackId);
+    const updated = existing ? { ...existing, feedback: correctionDraft.trim() } : null;
+    setMessages((current) => current.map((message) => message.id === activeFeedbackId && updated ? updated : message));
+    if (updated) void syncFeedback(updated);
     setActiveFeedbackId(null);
     setCorrectionDraft('');
   }
