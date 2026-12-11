@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { CowilaGitHubPanel } from './CowilaGitHubPanel';
 import { CowilaConnectorsPanel, CowilaDevAgentPanel } from './CowilaConnectorsAndAgent';
 import { clearCowilaGithubSession, getCowilaGithubAccessToken, restoreCowilaGithubIdentity, saveCowilaGithubSession } from '../game/society/agents/cowilaGithubAuth';
@@ -26,6 +26,34 @@ type DeviceFlow = { device_code: string; user_code: string; verification_uri: st
 const ENDPOINT = (import.meta.env.VITE_COWILA_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 const STORAGE_PREFIX = 'cowila-real-training:v2:';
 const STARTER = 'Olá. Sou Cowila. Estou no meu ambiente real de treinamento e avaliação, fora do jogo Tomas Vagabundo. Você é o responsável humano pelo projeto e meu treinador. Não sou uma Oráculo nem uma personagem; sou uma IA conectada a um modelo por API. Podemos começar avaliando meu raciocínio, clareza, memória contextual e capacidade de aprender com feedback nesta sessão.';
+
+function renderInlineMarkdown(line: string): ReactNode[] {
+  const parts = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return parts.map((part, index) => {
+    if (part.startsWith('**') && part.endsWith('**')) return <strong key={index} className="font-semibold text-white">{part.slice(2, -2)}</strong>;
+    if (part.startsWith('`') && part.endsWith('`')) return <code key={index} className="rounded bg-slate-950 px-1 py-0.5 text-cyan-200">{part.slice(1, -1)}</code>;
+    return <span key={index}>{part}</span>;
+  });
+}
+
+function renderChatContent(content: string) {
+  const lines = content.split(/\r?\n/);
+  let inCode = false;
+  return lines.map((line, index) => {
+    if (line.trim().startsWith('```')) {
+      inCode = !inCode;
+      return null;
+    }
+    if (inCode) return <pre key={index} className="overflow-x-auto rounded-lg bg-slate-950 p-3 font-mono text-xs text-cyan-100">{line || ' '}</pre>;
+    if (!line.trim()) return <div key={index} className="h-2" />;
+    const heading = /^(#{1,3})\s+(.+)$/.exec(line);
+    if (heading) return <h3 key={index} className="pt-2 text-base font-bold text-cyan-100">{renderInlineMarkdown(heading[2])}</h3>;
+    if (/^[-*]\s+/.test(line)) return <div key={index} className="ml-2 flex gap-2 text-sm leading-7"><span className="text-cyan-300">•</span><span>{renderInlineMarkdown(line.replace(/^[-*]\s+/, ''))}</span></div>;
+    const numbered = /^\d+[.)]\s+(.+)$/.exec(line);
+    if (numbered) return <div key={index} className="ml-2 flex gap-2 text-sm leading-7"><span className="font-semibold text-cyan-300">{line.match(/^\d+/)?.[0]}.</span><span>{renderInlineMarkdown(numbered[1])}</span></div>;
+    return <p key={index} className="text-sm leading-7 text-slate-100">{renderInlineMarkdown(line)}</p>;
+  });
+}
 
 function makeId() {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -488,7 +516,7 @@ export function CowilaLab({ onExit }: Props) {
                         <span className={`text-[10px] font-bold uppercase tracking-widest ${message.role === 'assistant' ? 'text-cyan-300' : 'text-violet-300'}`}>{message.role === 'assistant' ? 'Cowila · Oráculo' : 'Você · Pesquisador'}</span>
                         <span className="text-[10px] text-slate-500">{new Date(message.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}{message.latencyMs ? ` · ${message.latencyMs} ms` : ''}</span>
                       </div>
-                      <p className="whitespace-pre-wrap text-sm leading-7 text-slate-100">{message.content}</p>
+                      <div className="space-y-1 break-words">{renderChatContent(message.content)}</div>
                       {message.role === 'assistant' && (
                         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/5 pt-2">
                           <button onClick={() => void copyAssistantMessage(message)} className="rounded-lg bg-cyan-300/10 px-2.5 py-1 text-xs text-cyan-200 hover:bg-cyan-300/20">
