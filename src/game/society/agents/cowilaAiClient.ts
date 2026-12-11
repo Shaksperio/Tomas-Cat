@@ -1,5 +1,6 @@
 import type { SocietySimulationSnapshot } from '../simulation';
 import { getSpecialistProfile } from './catalog';
+import { getCowilaGithubAccessToken, hasCowilaGithubSession } from './cowilaGithubAuth';
 
 export interface CowilaAiProposal {
   agentId: string;
@@ -15,10 +16,10 @@ export interface CowilaAiDecision {
   model?: string;
 }
 
-const endpoint = (import.meta.env.VITE_COWILA_AI_URL as string | undefined) || 'https://tomas-cowila-ai.antonyopintor.workers.dev';
+const endpoint = (import.meta.env.VITE_COWILA_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 
 export function isCowilaAiConfigured(): boolean {
-  return typeof endpoint === 'string' && /^https:\/\//i.test(endpoint);
+  return typeof endpoint === 'string' && /^https:\/\//i.test(endpoint) && hasCowilaGithubSession();
 }
 
 export async function requestCowilaDecision(
@@ -26,9 +27,11 @@ export async function requestCowilaDecision(
   signal?: AbortSignal,
 ): Promise<CowilaAiDecision> {
   if (!isCowilaAiConfigured()) throw new Error('Cowila AI ainda não está configurada.');
-  const response = await fetch(`${endpoint!.replace(/\/$/, '')}/v1/decisions`, {
+  const token = await getCowilaGithubAccessToken(endpoint);
+  if (!token) throw new Error('Entre com sua conta GitHub no Cowila Lab para habilitar os agentes Cowila.');
+  const response = await fetch(`${endpoint}/v1/decisions`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     signal,
     body: JSON.stringify({
       tick: snapshot.tick,

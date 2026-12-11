@@ -50,6 +50,7 @@ export default function App() {
   const currentUidRef = useRef<string | null>(null);
   const loadedAccountUidRef = useRef<string | null>(null);
   const inIframe = typeof window !== 'undefined' && window.self !== window.top;
+  const isCowilaLabRoute = typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '').endsWith('/cowila-lab');
   const [phase, setPhase] = useState<GamePhase>('title');
   const [hud, setHud] = useState<HudSnapshot>(INITIAL_HUD);
   const [agentTasks, setAgentTasks] = useState<AgentTasksHudSnapshot | null>(null);
@@ -71,6 +72,10 @@ export default function App() {
   // exposing the login screen. This prevents an initial null auth snapshot
   // from racing the mobile OAuth callback.
   useEffect(() => {
+    if (isCowilaLabRoute) {
+      setAuthReady(true);
+      return;
+    }
     if (!firebaseAuth) {
       setAuthReady(true);
       return;
@@ -113,7 +118,7 @@ export default function App() {
       active = false;
       unsubscribe?.();
     };
-  }, []);
+  }, [isCowilaLabRoute]);
 
   const refreshAccount = useCallback(async () => {
     if (!authUser) return;
@@ -328,6 +333,10 @@ export default function App() {
     setPhase('playing');
   }, []);
 
+  if (isCowilaLabRoute) {
+    return <CowilaLab onExit={() => window.location.assign('/Tomas-Cat/')} />;
+  }
+
   if (!authReady || (authUser && (!accountReady || accountLoading || accountError))) {
     return <LoginScreen configured={firebaseConfigured} busy={authBusy} error={authError ?? accountError} user={authUser} accountLoading={!authReady || accountLoading} inIframe={inIframe} onGoogleLogin={handleGoogleLogin} onRetry={refreshAccount} onLogout={handleLogout} />;
   }
@@ -336,9 +345,6 @@ export default function App() {
     return <LoginScreen configured={firebaseConfigured} busy={authBusy} error={authError} inIframe={inIframe} onGoogleLogin={handleGoogleLogin} />;
   }
 
-  if (window.location.pathname.replace(/\/+$/, '').endsWith('/cowila-lab')) {
-    return <CowilaLab user={authUser} onExit={() => window.location.assign('/Tomas-Cat/')} />;
-  }
 
   return (
     <main className="relative flex h-full w-full flex-col overflow-hidden bg-[#0B0F17]">

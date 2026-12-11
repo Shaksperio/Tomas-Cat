@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { speakCharacter, stopCharacterVoice } from '../game/voice/characterVoice';
 import { parseOracleWorldActions, type OracleWorldAction } from '../game/society/agents/oracleWorldActions';
+import { getCowilaGithubAccessToken } from '../game/society/agents/cowilaGithubAuth';
 
 type ChatMessage = { role: 'oracle' | 'player'; text: string };
 
-const ENDPOINT = 'https://tomas-cowila-ai.antonyopintor.workers.dev';
+const ENDPOINT = (import.meta.env.VITE_COWILA_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 
 export function OracleDialogue({ onClose, onWorldActions, worldPosition }: { onClose: () => void; onWorldActions: (actions: OracleWorldAction[]) => void; worldPosition: { x: number; z: number } }) {
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -31,10 +32,13 @@ export function OracleDialogue({ onClose, onWorldActions, worldPosition }: { onC
     setMessages((current) => [...current, { role: 'player', text: message }]);
     setBusy(true);
     try {
+      if (!ENDPOINT) throw new Error('O runtime GitHub da Cowila ainda não foi configurado.');
+      const token = await getCowilaGithubAccessToken(ENDPOINT);
+      if (!token) throw new Error('Entre no Cowila Lab com sua conta GitHub para habilitar a Oráculo e os agentes Cowila.');
       const response = await fetch(`${ENDPOINT}/v1/oracle-chat`, {
         method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8', 'Accept': 'application/json' },
-        body: JSON.stringify({ message, history, world: { character: 'Tomas', role: 'O Escolhido', setting: 'Matrix', position: worldPosition, bounds: 180 } }),
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ message, history, mode: 'game', world: { character: 'Tomas', role: 'O Escolhido', setting: 'Matrix', position: worldPosition, bounds: 180 } }),
       });
       const contentType = response.headers.get('content-type') || '';
       if (!contentType.includes('application/json')) throw new Error(`A Oráculo retornou uma resposta inesperada (HTTP ${response.status}).`);
