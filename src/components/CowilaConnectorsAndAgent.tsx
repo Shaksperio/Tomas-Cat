@@ -136,7 +136,6 @@ export function CowilaDevAgentPanel({ apiBase, accessToken }: { apiBase: string;
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Falha ao abrir arquivo.'); }
     finally { setWorkspaceBusy(false); }
   }
-  }
   return <section className="space-y-4 p-4">
     <div><h2 className="text-lg font-semibold text-violet-100">Agente de desenvolvimento</h2>
       <p className="mt-1 text-xs text-slate-400">Fluxo de engenharia: analisar o projeto, criar snapshot isolado, aprovar a tarefa e editar arquivos localmente. Sem comandos ou escrita remota.</p></div>
