@@ -24,6 +24,7 @@ type Props = { onExit: () => void };
 type DeviceFlow = { device_code: string; user_code: string; verification_uri: string; expires_in: number; interval: number };
 
 const ENDPOINT = (import.meta.env.VITE_COWILA_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
+const CHAT_ENDPOINT = ((import.meta.env.VITE_COWILA_LAB_API_URL as string | undefined) || 'https://tomas-cowila-ai.antonyopintor.workers.dev').replace(/\/$/, '');
 const STORAGE_PREFIX = 'cowila-real-training:v2:';
 const STARTER = 'Olá. Sou Cowila. Estou no meu ambiente real de treinamento e avaliação, fora do jogo Tomas Vagabundo. Você é o responsável humano pelo projeto e meu treinador. Não sou uma Oráculo nem uma personagem; sou uma IA conectada a um modelo por API. Podemos começar avaliando meu raciocínio, clareza, memória contextual e capacidade de aprender com feedback nesta sessão.';
 
@@ -114,7 +115,7 @@ const evaluationCases = [
 export function CowilaLab({ onExit }: Props) {
   const [githubLogin, setGithubLogin] = useState('');
   const [loadedStorageKey, setLoadedStorageKey] = useState('');
-  const storageKey = githubLogin ? `${STORAGE_PREFIX}${githubLogin.toLowerCase()}` : '';
+  const storageKey = `${STORAGE_PREFIX}${(githubLogin || 'cloudflare').toLowerCase()}`;
   const conversationId = useMemo(() => {
     if (!storageKey) return '';
     const key = `${storageKey}:conversation-id`;
@@ -141,8 +142,8 @@ export function CowilaLab({ onExit }: Props) {
   const [error, setError] = useState('');
   const [tab, setTab] = useState<'chat' | 'evaluation' | 'training' | 'github' | 'connectors' | 'devagent'>('chat');
   const [lastLatency, setLastLatency] = useState<number | null>(null);
-  const [provider, setProvider] = useState('z.ai');
-  const [model, setModel] = useState('GLM-5.3');
+  const [provider, setProvider] = useState('cloudflare');
+  const [model, setModel] = useState('@cf/meta/llama-3.3-70b-instruct-fp8-fast');
   const [evaluationIndex, setEvaluationIndex] = useState(0);
   const [evaluationRunning, setEvaluationRunning] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -207,8 +208,7 @@ export function CowilaLab({ onExit }: Props) {
   async function sendMessage(text: string) {
     const message = text.trim();
     if (!message || busy) return;
-    if (!ENDPOINT) { setError('O endereço do runtime GitHub ainda não foi configurado no build do laboratório.'); return; }
-    if (!githubToken) { setError('Conecte sua conta GitHub antes de conversar com a Cowila.'); return; }
+    if (!CHAT_ENDPOINT) { setError('O endereço do Worker Cloudflare não está configurado.'); return; }
     const previousMessages = messagesRef.current;
     const olderUserContext = previousMessages
       .filter((item) => item.role === 'user')
@@ -248,13 +248,10 @@ export function CowilaLab({ onExit }: Props) {
     setBusy(true);
     const started = performance.now();
     try {
-      const activeToken = await getCowilaGithubAccessToken(ENDPOINT);
-      if (!activeToken) throw new Error('A sessão GitHub expirou. Entre novamente no laboratório.');
-      setGithubToken(activeToken);
-      const response = await fetch(`${ENDPOINT}/v1/oracle-chat`, {
+      const response = await fetch(`${CHAT_ENDPOINT}/v1/oracle-chat`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${activeToken}` },
-        body: JSON.stringify({ message, history, mode: 'training', conversation_id: conversationId }),
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ message, history, mode: 'training' }),
       });
       const elapsed = Math.round(performance.now() - started);
       const contentType = response.headers.get('content-type') || '';
@@ -295,7 +292,7 @@ export function CowilaLab({ onExit }: Props) {
 
   async function connectGithub() {
     if (!ENDPOINT) {
-      setError('Configure VITE_COWILA_API_URL com a URL da porta encaminhada do Codespace.');
+      setError('O chat Cloudflare já funciona sem GitHub. Para usar GitHub, conecte o runtime Codespaces configurando VITE_COWILA_API_URL.');
       return;
     }
     setAuthBusy(true);
@@ -462,8 +459,9 @@ export function CowilaLab({ onExit }: Props) {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1 text-xs text-emerald-200">● GitHub: {githubLogin}</span>
-            <button onClick={() => { clearCowilaGithubSession(); setGithubToken(""); setGithubLogin(""); }} className="rounded-xl border border-white/15 px-4 py-2 text-sm hover:bg-white/5">Desconectar GitHub</button>
+            <span className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1 text-xs text-emerald-200">● Cloudflare: Worker ativo</span>
+            {githubLogin && <span className="rounded-full border border-white/15 px-3 py-1 text-xs text-slate-300">GitHub: {githubLogin}</span>}
+            {githubToken && <button onClick={() => { clearCowilaGithubSession(); setGithubToken(""); setGithubLogin(""); }} className="rounded-xl border border-white/15 px-4 py-2 text-sm hover:bg-white/5">Desconectar GitHub</button>}
             <button onClick={onExit} className="rounded-xl border border-white/15 px-4 py-2 text-sm hover:bg-white/5">Sair do laboratório</button>
           </div>
         </header>
@@ -471,8 +469,8 @@ export function CowilaLab({ onExit }: Props) {
         {!githubToken && (
           <section className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-300/20 bg-cyan-950/20 p-4">
             <div className="min-w-0">
-              <h2 className="text-sm font-semibold text-cyan-100">Conectar ao runtime da Cowila</h2>
-              <p className="mt-1 text-xs text-slate-300">{authMessage}</p>
+              <h2 className="text-sm font-semibold text-cyan-100">Recursos opcionais do GitHub</h2>
+              <p className="mt-1 text-xs text-slate-300">O chat e a avaliação já usam o Worker Cloudflare. {authMessage} O login GitHub libera apenas exploração de repositórios, conectores e recursos do Codespaces.</p>
               {deviceFlow && (
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
                   <span className="rounded-lg bg-slate-950 px-3 py-2 font-mono font-bold tracking-widest text-white">{deviceFlow.user_code}</span>
@@ -528,7 +526,7 @@ export function CowilaLab({ onExit }: Props) {
               <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
                 <div>
                   <h2 className="font-semibold">Conversa de teste</h2>
-                  <p className="text-[11px] text-slate-500">A conversa é enviada ao runtime GitHub Codespaces em tempo real.</p>
+                  <p className="text-[11px] text-slate-500">A conversa é enviada ao Worker Cloudflare em tempo real, no modo de treinamento.</p>
                 </div>
                 <button onClick={clearSession} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-300 hover:bg-white/5">Nova sessão</button>
               </div>
@@ -570,8 +568,8 @@ export function CowilaLab({ onExit }: Props) {
               </div>
               {error && <p role="alert" className="border-t border-rose-300/10 px-4 py-2 text-xs text-rose-200">{error}</p>}
               <form onSubmit={submit} className="flex gap-2 border-t border-white/10 p-3">
-                <textarea value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={1000} rows={2} disabled={busy || !githubToken} placeholder={githubToken ? "Escreva sua mensagem para Cowila…" : "Conecte-se ao GitHub para conversar…"} className="min-w-0 flex-1 resize-none rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-cyan-300/40" />
-                <button type="submit" disabled={busy || !githubToken || !draft.trim()} className="self-end rounded-xl bg-cyan-300 px-4 py-3 text-sm font-bold text-slate-950 disabled:opacity-40">{busy ? '…' : 'Enviar'}</button>
+                <textarea value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={1000} rows={2} disabled={busy} placeholder="Escreva sua mensagem para Cowila…" className="min-w-0 flex-1 resize-none rounded-xl border border-white/10 bg-slate-950/80 px-3 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-cyan-300/40" />
+                <button type="submit" disabled={busy || !draft.trim()} className="self-end rounded-xl bg-cyan-300 px-4 py-3 text-sm font-bold text-slate-950 disabled:opacity-40">{busy ? '…' : 'Enviar'}</button>
               </form>
             </>}
 
@@ -598,7 +596,7 @@ export function CowilaLab({ onExit }: Props) {
                   ))}
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <button disabled={evaluationRunning || busy || !githubToken} onClick={() => void runEvaluation()} className="rounded-xl bg-cyan-300 px-4 py-2.5 text-sm font-bold text-slate-950 disabled:opacity-40">{evaluationRunning ? `Executando ${evaluationIndex}/${evaluationCases.length}…` : 'Executar bateria de testes'}</button>
+                  <button disabled={evaluationRunning || busy} onClick={() => void runEvaluation()} className="rounded-xl bg-cyan-300 px-4 py-2.5 text-sm font-bold text-slate-950 disabled:opacity-40">{evaluationRunning ? `Executando ${evaluationIndex}/${evaluationCases.length}…` : 'Executar bateria de testes'}</button>
                   <span className="text-xs text-slate-500">4 casos · 5 chamadas sequenciais · respeita o limite da API</span>
                 </div>
                 <p className="rounded-xl border border-amber-300/15 bg-amber-300/5 p-3 text-xs leading-5 text-amber-100/80">A avaliação é assistida: a interface registra as respostas e suas notas, mas não atribui uma nota automática de qualidade sem um avaliador independente.</p>
