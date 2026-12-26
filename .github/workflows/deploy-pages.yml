@@ -37,6 +37,7 @@ jobs:
       - name: Build
         env:
           VITE_COWILA_API_URL: ${{ vars.COWILA_API_URL }}
+          VITE_COWILA_LAB_API_URL: ${{ vars.COWILA_LAB_API_URL || 'https://tomas-cowila-ai.antonyopintor.workers.dev' }}
           VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
           VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
           VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
